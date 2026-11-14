@@ -1,0 +1,114 @@
+.profile__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  ion-button {
+    margin-left: auto;
+  }
+}
+
+.avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--app-hero-gradient);
+  color: #fff;
+  font-size: 21px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.profile__who {
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+  }
+
+  p {
+    margin: 2px 0 0;
+    color: var(--app-muted);
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 18px 0 4px;
+
+  > div {
+    background: var(--app-chip-bg);
+    border-radius: var(--app-radius-md);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: 12px;
+    color: var(--app-muted);
+  }
+
+  &__value {
+    font-weight: 700;
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.profile__sub,
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-muted);
+  margin: 16px 0 8px;
+}
+
+.card > .label:first-child {
+  margin-top: 0;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  transition: transform 0.15s;
+
+  &.is-on {
+    box-shadow: 0 0 0 3px var(--ion-card-background), 0 0 0 5px var(--ion-text-color);
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ion-text-color);
+    outline-offset: 3px;
+  }
+}

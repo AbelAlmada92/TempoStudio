@@ -1,0 +1,22 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-segment [value]="vista" (ionChange)="cambiarVista($event)" class="vista-switch">
+      <ion-segment-button value="metronomo">
+        <ion-label>Metrónomo</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="afinador">
+        <ion-label>Afinador</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-wrap">
+    @if (vista === 'metronomo') {
+      <app-metronomo-panel></app-metronomo-panel>
+    } @else {
+      <app-afinador-panel></app-afinador-panel>
+    }
+  </div>
+</ion-content>

@@ -1,0 +1,36 @@
+<ion-tabs>
+  @if (sesion.activa() && !enSesion()) {
+    <button type="button" class="live-pill" routerLink="/tabs/practica/sesion" aria-label="Volver a la sesión en curso">
+      <span class="live-pill__dot" [class.is-paused]="!sesion.corriendo()"></span>
+      <span class="live-pill__name">{{ sesion.estado()?.rutinaNombre }}</span>
+      <strong>{{ reloj(sesion.totalSeg()) }}</strong>
+    </button>
+  }
+
+  <ion-tab-bar slot="bottom">
+    <ion-tab-button tab="metronomo">
+      <ion-icon aria-hidden="true" name="pulse-outline"></ion-icon>
+      <ion-label>Metrónomo</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="practica">
+      <ion-icon aria-hidden="true" name="calendar-outline"></ion-icon>
+      <ion-label>Práctica</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="biblioteca">
+      <ion-icon aria-hidden="true" name="library-outline"></ion-icon>
+      <ion-label>Biblioteca</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="estadisticas">
+      <ion-icon aria-hidden="true" name="stats-chart-outline"></ion-icon>
+      <ion-label>Progreso</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="perfil">
+      <ion-icon aria-hidden="true" name="person-circle-outline"></ion-icon>
+      <ion-label>Perfil</ion-label>
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>

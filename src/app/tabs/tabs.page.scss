@@ -1,0 +1,51 @@
+/* Pastilla flotante de "sesión en curso" sobre la barra de pestañas. */
+.live-pill {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(64px + env(safe-area-inset-bottom) + 10px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ion-text-color);
+  color: var(--ion-background-color);
+  font: inherit;
+  font-size: 14px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+
+  strong {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--ion-color-danger);
+    animation: latido 1.2s ease-in-out infinite;
+
+    &.is-paused {
+      background: var(--app-muted);
+      animation: none;
+    }
+  }
+}
+
+@keyframes latido {
+  50% {
+    opacity: 0.35;
+  }
+}

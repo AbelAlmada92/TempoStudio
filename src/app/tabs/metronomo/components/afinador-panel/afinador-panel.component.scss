@@ -1,0 +1,250 @@
+:host {
+  display: block;
+  --tuner-color: var(--app-muted);
+}
+
+.tuner {
+  margin-top: 12px;
+  text-align: center;
+
+  &.is-afinado {
+    --tuner-color: var(--ion-color-success);
+  }
+
+  &.is-bajo,
+  &.is-alto {
+    --tuner-color: var(--ion-color-warning-shade);
+  }
+}
+
+/* ---------- Nota ---------- */
+.note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 118px;
+  justify-content: center;
+
+  &__name {
+    font-size: 84px;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--tuner-color);
+    transition: color 0.15s;
+
+    sub {
+      font-size: 28px;
+      font-weight: 700;
+      vertical-align: baseline;
+      margin-left: 2px;
+      color: var(--app-muted);
+    }
+
+    &--idle {
+      color: var(--app-border);
+    }
+  }
+
+  &__solfeo {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--app-muted);
+    margin-top: 4px;
+  }
+}
+
+/* ---------- Medidor ---------- */
+.meter {
+  width: 100%;
+  max-width: 420px;
+  margin: 10px auto 0;
+  display: block;
+  overflow: visible;
+
+  &__ok {
+    fill: rgba(var(--ion-color-success-rgb), 0.16);
+  }
+
+  &__tick {
+    stroke: var(--app-border);
+    stroke-width: 2;
+    stroke-linecap: round;
+
+    &--major {
+      stroke: var(--app-muted);
+    }
+  }
+
+  &__lbl {
+    fill: var(--app-muted);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  &__needle {
+    transition: transform 0.12s ease-out;
+
+    line {
+      stroke: var(--tuner-color);
+      stroke-width: 4;
+      stroke-linecap: round;
+    }
+
+    circle {
+      fill: var(--tuner-color);
+    }
+  }
+}
+
+.readout {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0 12px;
+  min-height: 42px;
+
+  strong {
+    color: var(--tuner-color);
+    font-size: 16px;
+  }
+
+  span {
+    font-size: 13px;
+    color: var(--app-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ---------- Nivel de entrada ---------- */
+.level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 320px;
+  margin: 0 auto 6px;
+  color: var(--app-muted);
+
+  ion-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  &__bar {
+    flex: 1;
+    height: 6px;
+    border-radius: 6px;
+    background: var(--app-chip-bg);
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--app-muted);
+      transition: width 0.05s linear;
+    }
+  }
+
+  &.is-on {
+    color: var(--ion-color-primary);
+
+    .level__bar span {
+      background: var(--ion-color-primary);
+    }
+  }
+
+  &__hint {
+    font-size: 12px;
+    color: var(--app-muted);
+    margin: 0 0 12px;
+  }
+}
+
+.notice {
+  text-align: left;
+  margin-bottom: 12px;
+}
+
+/* ---------- Instrumento ---------- */
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-muted);
+  margin: 16px 0 8px;
+
+  span {
+    font-weight: 400;
+  }
+}
+
+.strings {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.string {
+  flex: 1;
+  min-width: 44px;
+  height: 58px;
+  border-radius: var(--app-radius-md);
+  border: 1.5px solid var(--app-border);
+  background: var(--ion-card-background);
+  color: var(--ion-text-color);
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding-top: 14px;
+  transition: border-color 0.15s, background 0.15s;
+
+  &__note {
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  &__oct {
+    font-size: 11px;
+    color: var(--app-muted);
+    margin-left: 1px;
+  }
+
+  &.is-active {
+    border-color: var(--ion-color-warning);
+    background: rgba(var(--ion-color-warning-rgb), 0.1);
+  }
+
+  &.is-ok {
+    border-color: var(--ion-color-success);
+    background: rgba(var(--ion-color-success-rgb), 0.12);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--app-muted);
+  margin: 12px 0 0;
+}
+
+/* ---------- Calibración ---------- */
+.a4 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+
+  strong {
+    font-size: 16px;
+  }
+}
+
+.range-end {
+  font-size: 12px;
+  color: var(--app-muted);
+}

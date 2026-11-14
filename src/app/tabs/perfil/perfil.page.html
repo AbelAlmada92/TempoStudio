@@ -1,0 +1,100 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-wrap">
+    @if (perfiles.perfil$ | async; as p) {
+      <div class="card profile">
+        <div class="profile__head">
+          <div class="avatar" aria-hidden="true">{{ iniciales(p) }}</div>
+          <div class="profile__who">
+            <h2>{{ p.nombre }} {{ p.apellido }}</h2>
+            <p>{{ p.email }}</p>
+          </div>
+          <ion-button fill="clear" routerLink="/tabs/perfil/editar" aria-label="Editar perfil">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+        </div>
+
+        <div class="stats">
+          <div>
+            <span class="stats__label">Instrumento</span>
+            <span class="stats__value">{{ instrumento(p.instrumentoPrincipal) }}</span>
+          </div>
+          <div>
+            <span class="stats__label">Nivel</span>
+            <span class="stats__value">{{ nivel(p.nivel) }}</span>
+          </div>
+          <div>
+            <span class="stats__label">Objetivo</span>
+            <span class="stats__value">{{ p.objetivoSemanalMin / 60 | number: '1.0-1' }} h/sem</span>
+          </div>
+        </div>
+
+        @if (p.instrumentos.length) {
+          <p class="profile__sub">También toca</p>
+          <div class="chip-grid">
+            @for (i of p.instrumentos; track i) {
+              <span class="chip is-static">{{ instrumento(i) }}</span>
+            }
+          </div>
+        }
+
+        <p class="profile__sub">Estilos</p>
+        <div class="chip-grid">
+          @for (e of p.estilos; track e) {
+            <span class="chip is-static is-on">{{ estilo(e) }}</span>
+          }
+        </div>
+      </div>
+    }
+
+    <h3 class="section-title">Apariencia</h3>
+    <div class="card">
+      <p class="label">Modo</p>
+      <ion-segment [value]="theme.preferencias.modo" (ionChange)="setModo($event)">
+        @for (m of modos; track m.id) {
+          <ion-segment-button [value]="m.id" layout="icon-top">
+            <ion-icon [name]="m.icon"></ion-icon>
+            <ion-label>{{ m.nombre }}</ion-label>
+          </ion-segment-button>
+        }
+      </ion-segment>
+
+      <p class="label">Color de acento</p>
+      <div class="swatches" role="radiogroup" aria-label="Color de acento">
+        @for (a of acentos; track a.id) {
+          <button
+            type="button"
+            class="swatch"
+            role="radio"
+            [attr.aria-checked]="theme.preferencias.acento === a.id"
+            [attr.aria-label]="a.nombre"
+            [title]="a.nombre"
+            [class.is-on]="theme.preferencias.acento === a.id"
+            [style.background]="a.hex"
+            (click)="setAcento(a.id)">
+            @if (theme.preferencias.acento === a.id) {
+              <ion-icon name="checkmark" aria-hidden="true"></ion-icon>
+            }
+          </button>
+        }
+      </div>
+    </div>
+
+    <h3 class="section-title">Cuenta</h3>
+    <ion-list class="app-list" lines="full">
+      <ion-item button detail routerLink="/tabs/perfil/editar">
+        <ion-icon slot="start" name="person-outline" aria-hidden="true"></ion-icon>
+        <ion-label>Editar perfil musical</ion-label>
+      </ion-item>
+      <ion-item button (click)="cerrarSesion()">
+        <ion-icon slot="start" name="log-out-outline" color="danger" aria-hidden="true"></ion-icon>
+        <ion-label color="danger">Cerrar sesión</ion-label>
+      </ion-item>
+    </ion-list>
+  </div>
+</ion-content>

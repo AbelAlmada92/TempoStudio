@@ -1,0 +1,7 @@
+{
+  "name": "tempo-studio",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

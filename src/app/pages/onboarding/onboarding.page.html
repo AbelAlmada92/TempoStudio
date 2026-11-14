@@ -1,0 +1,24 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <app-brand size="sm" slot="start" class="ion-padding-start"></app-brand>
+    <ion-buttons slot="end">
+      <ion-button (click)="salir()">Salir</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-wrap">
+    <h1 class="auth__title" style="margin-top: 12px">Armemos tu perfil musical</h1>
+    <p class="auth__subtitle" style="margin-bottom: 0">
+      Paso 2 de 2 · Con esto personalizamos tus rutinas, el afinador y las sugerencias.
+    </p>
+
+    <app-perfil-form
+      [valor]="inicial"
+      [guardando]="guardando"
+      textoBoton="Empezar a practicar"
+      (guardar)="guardar($event)">
+    </app-perfil-form>
+  </div>
+</ion-content>

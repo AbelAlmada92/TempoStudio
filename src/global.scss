@@ -1,0 +1,308 @@
+/* Core CSS requerido por Ionic */
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Utilidades */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/* Modo oscuro controlado por clase (.ion-palette-dark en <html>), ver ThemeService */
+@import "@ionic/angular/css/palettes/dark.class.css";
+
+/* ============================================================
+   TempoStudio — estilos globales de componentes
+   ============================================================ */
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+ion-header {
+  box-shadow: none;
+
+  &::after {
+    display: none;
+  }
+}
+
+ion-toolbar {
+  --border-width: 0;
+  --min-height: 58px;
+  --padding-top: 6px;
+  --padding-bottom: 6px;
+}
+
+ion-title {
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+
+ion-content {
+  --background: var(--ion-background-color);
+}
+
+/* Contenedor centrado para que en tablet/escritorio no se estire */
+.page-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+/* ---------- Botones ---------- */
+ion-button {
+  --border-radius: 14px;
+  --box-shadow: none;
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+ion-button[expand] {
+  height: 52px;
+}
+
+ion-button.btn-primary {
+  --box-shadow: 0 8px 20px rgba(var(--ion-color-primary-rgb), 0.28);
+}
+
+/* ---------- Inputs ---------- */
+ion-input,
+ion-select,
+ion-textarea {
+  --border-radius: 14px;
+  font-weight: 500;
+}
+
+/* ---------- Tarjetas ---------- */
+ion-card,
+.card {
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow);
+  border: 1px solid var(--app-border);
+}
+
+ion-card {
+  margin: 16px 0;
+}
+
+.card {
+  background: var(--ion-card-background);
+  padding: 18px;
+  margin: 0 0 16px;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--app-muted);
+  margin: 24px 4px 10px;
+}
+
+/* ---------- Chips seleccionables ---------- */
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  appearance: none;
+  border: 1.5px solid transparent;
+  background: var(--app-chip-bg);
+  color: var(--ion-text-color);
+  border-radius: 999px;
+  padding: 9px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &:focus-visible {
+    outline: 2px solid var(--ion-color-primary);
+    outline-offset: 2px;
+  }
+
+  &.is-on {
+    background: rgba(var(--ion-color-primary-rgb), 0.12);
+    border-color: var(--ion-color-primary);
+    color: var(--ion-color-primary);
+    font-weight: 600;
+  }
+
+  &.is-static {
+    cursor: default;
+  }
+}
+
+/* ---------- Segment ---------- */
+ion-segment {
+  --background: var(--app-segment-bg);
+  border-radius: 14px;
+  padding: 4px;
+}
+
+ion-segment-button {
+  --indicator-color: var(--ion-item-background);
+  --indicator-box-shadow: 0 2px 6px rgba(20, 18, 31, 0.1);
+  --border-radius: 10px;
+  --color: var(--app-muted);
+  --color-checked: var(--ion-text-color);
+  min-height: 40px;
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* ---------- Tab bar ---------- */
+ion-tab-bar {
+  --background: var(--ion-tab-bar-background);
+  border-top: 1px solid var(--app-border);
+  height: 64px;
+  padding-top: 4px;
+}
+
+ion-tab-button {
+  --color: var(--app-muted);
+  --color-selected: var(--ion-color-primary);
+  font-weight: 500;
+
+  ion-icon {
+    font-size: 23px;
+  }
+
+  ion-label {
+    font-size: 11px;
+    margin-top: 2px;
+  }
+}
+
+/* ---------- Items / listas ---------- */
+ion-list.app-list {
+  background: transparent;
+  padding: 0;
+  border-radius: var(--app-radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  box-shadow: var(--app-shadow);
+}
+
+/* ---------- Toasts ---------- */
+ion-toast.app-toast {
+  --border-radius: 14px;
+  --box-shadow: 0 10px 30px rgba(20, 18, 31, 0.18);
+  font-weight: 500;
+}
+
+/* ---------- Aviso ---------- */
+.notice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--app-radius-md);
+  background: rgba(var(--ion-color-warning-rgb), 0.14);
+  color: var(--ion-text-color);
+  font-size: 13px;
+  line-height: 1.45;
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--ion-color-warning-shade);
+    flex-shrink: 0;
+  }
+}
+
+/* ============================================================
+   Pantallas de acceso (login / registro)
+   ============================================================ */
+.auth {
+  --background: var(--ion-background-color);
+}
+
+.auth__wrap {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 40px 26px calc(28px + env(safe-area-inset-bottom));
+}
+
+.auth__title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+
+.auth__subtitle {
+  color: var(--app-muted);
+  margin: 0 0 28px;
+  font-size: 15px;
+}
+
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  ion-input {
+    --border-color: var(--app-border);
+    --highlight-color-focused: var(--ion-color-primary);
+
+    ion-icon[slot='start'] {
+      color: var(--app-muted);
+      font-size: 20px;
+      margin-inline-end: 10px;
+    }
+  }
+
+  ion-button {
+    --border-radius: 26px;
+    margin-top: 8px;
+  }
+}
+
+.auth__foot {
+  margin-top: auto;
+  padding-top: 28px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--app-muted);
+
+  a {
+    color: var(--ion-color-primary);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+}
+
+.auth__link-btn {
+  align-self: flex-end;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ion-color-primary);
+  cursor: pointer;
+  margin-top: -6px;
+}

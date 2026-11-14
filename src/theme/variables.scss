@@ -1,0 +1,100 @@
+// ============================================================
+//  TempoStudio — Design tokens (claro + oscuro)
+//  El color primario lo pisa ThemeService según el acento que
+//  elija el usuario; acá queda el valor por defecto (violeta).
+// ============================================================
+
+:root {
+  // ---------- Primario (acento) ----------
+  --ion-color-primary: #7c3aed;
+  --ion-color-primary-rgb: 124, 58, 237;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #6d33d0;
+  --ion-color-primary-tint: #894eef;
+
+  --ion-color-secondary: #f59e0b;
+  --ion-color-secondary-rgb: 245, 158, 11;
+  --ion-color-secondary-contrast: #1f2937;
+  --ion-color-secondary-contrast-rgb: 31, 41, 55;
+  --ion-color-secondary-shade: #d88b0a;
+  --ion-color-secondary-tint: #f6a824;
+
+  // ---------- Semánticos ----------
+  --ion-color-success: #16a34a;
+  --ion-color-success-rgb: 22, 163, 74;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #138f41;
+  --ion-color-success-tint: #2dac5c;
+
+  --ion-color-warning: #f59e0b;
+  --ion-color-warning-rgb: 245, 158, 11;
+  --ion-color-warning-contrast: #1f2937;
+  --ion-color-warning-contrast-rgb: 31, 41, 55;
+  --ion-color-warning-shade: #d88b0a;
+  --ion-color-warning-tint: #f6a824;
+
+  --ion-color-danger: #e11d48;
+  --ion-color-danger-rgb: 225, 29, 72;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #c61a3f;
+  --ion-color-danger-tint: #e4345a;
+
+  --ion-color-medium: #64748b;
+  --ion-color-medium-rgb: 100, 116, 139;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #58667a;
+  --ion-color-medium-tint: #748297;
+
+  // ---------- Superficies ----------
+  --ion-background-color: #f5f5fa;
+  --ion-background-color-rgb: 245, 245, 250;
+  --ion-text-color: #14121f;
+  --ion-text-color-rgb: 20, 18, 31;
+
+  --ion-toolbar-background: #f5f5fa;
+  --ion-toolbar-color: #14121f;
+  --ion-tab-bar-background: #ffffff;
+  --ion-item-background: #ffffff;
+  --ion-card-background: #ffffff;
+
+  // ---------- Tipografía ----------
+  --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  // ---------- Tokens propios ----------
+  --app-muted: #6b6880;
+  --app-border: #e7e6ef;
+  --app-segment-bg: #ebeaf2;
+  --app-chip-bg: #efeef6;
+  --app-radius-lg: 20px;
+  --app-radius-md: 14px;
+  --app-shadow: 0 1px 2px rgba(20, 18, 31, 0.04), 0 10px 30px rgba(20, 18, 31, 0.06);
+  --app-hero-gradient: linear-gradient(135deg, var(--ion-color-primary-tint) 0%, var(--ion-color-primary-shade) 100%);
+}
+
+// ============================================================
+//  Modo oscuro — clase .ion-palette-dark en <html> (ThemeService)
+// ============================================================
+:root.ion-palette-dark {
+  & {
+    --ion-background-color: #0d0c14;
+    --ion-background-color-rgb: 13, 12, 20;
+    --ion-text-color: #ebe9f3;
+    --ion-text-color-rgb: 235, 233, 243;
+
+    --ion-toolbar-background: #0d0c14;
+    --ion-toolbar-color: #ebe9f3;
+    --ion-tab-bar-background: #13121c;
+    --ion-item-background: #181723;
+    --ion-card-background: #181723;
+
+    --app-muted: #a09db4;
+    --app-border: #2a2838;
+    --app-segment-bg: #1f1e2c;
+    --app-chip-bg: #232232;
+    --app-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+}

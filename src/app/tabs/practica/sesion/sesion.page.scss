@@ -1,0 +1,317 @@
+/* ---------- Reloj ---------- */
+.clock {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  margin: 8px auto 4px;
+}
+
+.ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+
+  circle {
+    fill: none;
+    stroke-width: 10;
+  }
+
+  &__bg {
+    stroke: var(--app-chip-bg);
+  }
+
+  &__fg {
+    stroke: var(--ion-color-primary);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.25s linear;
+
+    &.is-over {
+      stroke: var(--ion-color-success);
+    }
+  }
+}
+
+.clock__inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.clock__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-muted);
+}
+
+.clock__time {
+  font-size: 50px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+
+  &.is-over {
+    color: var(--ion-color-success);
+  }
+}
+
+.clock__total {
+  font-size: 13px;
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Controles ---------- */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  margin-bottom: 18px;
+}
+
+.ctrl {
+  border: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--app-muted);
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 22px;
+    width: 52px;
+    height: 52px;
+    padding: 15px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--app-chip-bg);
+    color: var(--ion-text-color);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  &--main ion-icon {
+    width: 76px;
+    height: 76px;
+    padding: 22px;
+    font-size: 32px;
+    background: var(--ion-text-color);
+    color: var(--ion-background-color);
+  }
+
+  &--main.is-paused ion-icon {
+    background: var(--app-hero-gradient);
+    color: #fff;
+    box-shadow: 0 12px 26px rgba(var(--ion-color-primary-rgb), 0.35);
+  }
+}
+
+/* ---------- Pomodoro ---------- */
+.pomo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+
+  &__icon {
+    font-size: 22px;
+  }
+
+  &__info {
+    flex: 1;
+    font-size: 14px;
+  }
+
+  &__bar {
+    height: 5px;
+    border-radius: 5px;
+    background: var(--app-chip-bg);
+    margin-top: 6px;
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      background: var(--ion-color-danger);
+      border-radius: inherit;
+    }
+  }
+
+  &__count {
+    font-weight: 800;
+    font-size: 18px;
+    min-width: 24px;
+    text-align: center;
+  }
+}
+
+.break {
+  text-align: center;
+  border-color: rgba(var(--ion-color-success-rgb), 0.4);
+
+  ion-icon {
+    font-size: 36px;
+    color: var(--ion-color-success);
+  }
+
+  &__fase {
+    margin: 6px 0 0;
+    font-weight: 700;
+  }
+
+  &__time {
+    margin: 0;
+    font-size: 44px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__hint {
+    color: var(--app-muted);
+    font-size: 13px;
+    margin: 4px 0 14px;
+  }
+}
+
+/* ---------- Bloque ---------- */
+.block {
+  h2 {
+    margin: 2px 0 4px;
+    font-size: 21px;
+    font-weight: 800;
+  }
+
+  &__step {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ion-color-primary);
+  }
+
+  &__notes {
+    margin: 4px 0 0;
+    color: var(--app-muted);
+    font-size: 14px;
+    white-space: pre-line;
+  }
+}
+
+.metro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px;
+  border-radius: var(--app-radius-md);
+  background: var(--app-chip-bg);
+
+  &__btn {
+    width: 44px;
+    height: 40px;
+    border-radius: 10px;
+    border: 0;
+    background: var(--ion-card-background);
+    color: var(--ion-text-color);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  &__bpm {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    strong {
+      font-size: 24px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    span {
+      font-size: 11px;
+      color: var(--app-muted);
+    }
+  }
+
+  &__play {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 0;
+    font-size: 22px;
+    display: grid;
+    place-items: center;
+    background: var(--ion-color-primary);
+    color: #fff;
+    cursor: pointer;
+
+    &.is-on {
+      background: var(--ion-text-color);
+      color: var(--ion-background-color);
+    }
+  }
+}
+
+.step {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--app-chip-bg);
+  color: var(--app-muted);
+
+  &.is-current {
+    background: var(--ion-color-primary);
+    color: #fff;
+  }
+
+  &.is-done {
+    background: var(--ion-color-success);
+    color: #fff;
+  }
+}
+
+/* ---------- Resumen ---------- */
+.summary {
+  text-align: center;
+
+  &__icon {
+    font-size: 44px;
+    color: var(--ion-color-secondary);
+  }
+
+  h2 {
+    margin: 6px 0 0;
+    font-weight: 800;
+  }
+
+  &__total {
+    font-size: 38px;
+    font-weight: 800;
+    margin: 6px 0 0;
+    color: var(--ion-color-primary);
+  }
+
+  &__sub {
+    margin: 0;
+    color: var(--app-muted);
+  }
+}

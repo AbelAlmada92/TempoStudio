@@ -1,0 +1,160 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/practica" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ id ? 'Editar rutina' : 'Nueva rutina' }}</ion-title>
+    @if (id) {
+      <ion-buttons slot="end">
+        <ion-button color="danger" (click)="eliminar()" aria-label="Eliminar rutina">
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-wrap">
+    @if (cargando) {
+      <div class="card"><ion-skeleton-text [animated]="true" style="height: 120px"></ion-skeleton-text></div>
+    } @else {
+      <!-- Datos -->
+      <div class="card fields">
+        <ion-input
+          label="Nombre de la rutina"
+          labelPlacement="floating"
+          fill="outline"
+          placeholder="Ej.: Técnica diaria, Repaso de repertorio"
+          [(ngModel)]="rutina.nombre"
+          [class.ion-invalid]="intento && errores.nombre"
+          [class.ion-touched]="intento"
+          errorText="Poné un nombre">
+        </ion-input>
+
+        <ion-toggle [(ngModel)]="rutina.activa" justify="space-between">
+          Activa <span class="sub">(aparece en el calendario)</span>
+        </ion-toggle>
+      </div>
+
+      <!-- Frecuencia -->
+      <h3 class="section-title">¿Cuándo?</h3>
+      <div class="card">
+        <ion-segment [value]="rutina.tipo" (ionChange)="setTipo($event)">
+          @for (t of tipos; track t.id) {
+            <ion-segment-button [value]="t.id"><ion-label>{{ t.nombre }}</ion-label></ion-segment-button>
+          }
+        </ion-segment>
+
+        @switch (rutina.tipo) {
+          @case ('diaria') {
+            <p class="hint">Se planifica todos los días.</p>
+          }
+          @case ('semanal') {
+            <div class="week">
+              @for (d of diasSemana; track d.i) {
+                <button type="button" class="week__day" [class.is-on]="rutina.dias.includes(d.i)"
+                        [attr.aria-pressed]="rutina.dias.includes(d.i)" [attr.aria-label]="d.nombre"
+                        (click)="alternarDia(d.i)">{{ d.corto }}</button>
+              }
+            </div>
+            <button type="button" class="link" (click)="diasHabiles()">Lunes a viernes</button>
+          }
+          @case ('mensual') {
+            <div class="month">
+              @for (d of diasMes; track d) {
+                <button type="button" class="month__day" [class.is-on]="rutina.dias.includes(d)"
+                        [attr.aria-pressed]="rutina.dias.includes(d)" (click)="alternarDia(d)">{{ d }}</button>
+              }
+            </div>
+            <p class="hint">Si un mes no tiene ese día (ej. 31), se planifica el último día del mes.</p>
+          }
+        }
+        @if (intento && errores.dias) {
+          <p class="error">Elegí al menos un día</p>
+        }
+      </div>
+
+      <!-- Bloques -->
+      <h3 class="section-title">Bloques · {{ total }}</h3>
+      @for (b of rutina.bloques; track b.id; let i = $index; let ultimo = $last) {
+        <div class="card block">
+          <div class="block__head">
+            <span class="block__num">{{ i + 1 }}</span>
+            <ion-input
+              class="block__title"
+              aria-label="Título del bloque"
+              placeholder="Título (ej.: Escalas mayores)"
+              [(ngModel)]="b.titulo"
+              [class.ion-invalid]="intento && !b.titulo.trim()"
+              [class.ion-touched]="intento">
+            </ion-input>
+            <div class="block__tools">
+              <ion-button fill="clear" size="small" [disabled]="i === 0" (click)="mover(i, -1)" aria-label="Subir bloque">
+                <ion-icon slot="icon-only" name="chevron-up"></ion-icon>
+              </ion-button>
+              <ion-button fill="clear" size="small" [disabled]="ultimo" (click)="mover(i, 1)" aria-label="Bajar bloque">
+                <ion-icon slot="icon-only" name="chevron-down"></ion-icon>
+              </ion-button>
+              <ion-button fill="clear" size="small" color="danger" (click)="quitarBloque(i)" aria-label="Quitar bloque">
+                <ion-icon slot="icon-only" name="close"></ion-icon>
+              </ion-button>
+            </div>
+          </div>
+          <div class="block__row">
+            <ion-input
+              type="number"
+              inputmode="numeric"
+              label="Minutos"
+              labelPlacement="stacked"
+              fill="outline"
+              [min]="1"
+              [max]="240"
+              [ngModel]="b.minutos"
+              (ngModelChange)="b.minutos = numero($event) ?? 0">
+            </ion-input>
+            <ion-input
+              type="number"
+              inputmode="numeric"
+              label="BPM objetivo (opcional)"
+              labelPlacement="stacked"
+              fill="outline"
+              [min]="30"
+              [max]="300"
+              [ngModel]="b.bpmObjetivo"
+              (ngModelChange)="b.bpmObjetivo = numero($event)">
+            </ion-input>
+          </div>
+          <ion-textarea
+            aria-label="Notas del bloque"
+            placeholder="Notas: ejercicio, página del método, qué cuidar…"
+            [autoGrow]="true"
+            rows="1"
+            [(ngModel)]="b.notas">
+          </ion-textarea>
+        </div>
+      }
+      @if (intento && errores.bloques) {
+        <p class="error">Agregá al menos un bloque con título y minutos</p>
+      }
+
+      <ion-button expand="block" fill="outline" (click)="agregarBloque()">
+        <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
+        Agregar bloque
+      </ion-button>
+
+      <p class="label">Sugerencias</p>
+      <div class="chip-grid">
+        @for (s of sugerencias; track s.titulo) {
+          <button type="button" class="chip" (click)="agregarBloque(s)">
+            <ion-icon name="add" aria-hidden="true"></ion-icon>{{ s.titulo }} · {{ s.minutos }}′
+          </button>
+        }
+      </div>
+
+      <ion-button expand="block" class="btn-primary save" [disabled]="guardando" (click)="guardar()">
+        @if (guardando) { <ion-spinner name="crescent"></ion-spinner> } @else { Guardar rutina }
+      </ion-button>
+    }
+  </div>
+</ion-content>

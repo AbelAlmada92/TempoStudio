@@ -1,0 +1,149 @@
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sub {
+  color: var(--app-muted);
+  font-size: 13px;
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--app-muted);
+  margin: 12px 0 0;
+}
+
+.error {
+  color: var(--ion-color-danger);
+  font-size: 12px;
+  margin: 8px 4px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-muted);
+  margin: 18px 4px 8px;
+}
+
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-top: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ion-color-primary);
+  cursor: pointer;
+}
+
+/* ---------- Días ---------- */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.week__day,
+.month__day {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  background: var(--app-chip-bg);
+  color: var(--ion-text-color);
+  font: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+
+  &.is-on {
+    background: var(--ion-color-primary);
+    color: var(--ion-color-primary-contrast);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ion-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.week__day {
+  font-size: 14px;
+  max-width: 46px;
+  justify-self: center;
+  width: 100%;
+}
+
+/* ---------- Bloques ---------- */
+.block {
+  padding: 12px 14px;
+  margin-bottom: 10px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    background: rgba(var(--ion-color-primary-rgb), 0.12);
+    color: var(--ion-color-primary);
+  }
+
+  &__title {
+    flex: 1;
+    font-weight: 600;
+    min-width: 0;
+  }
+
+  &__tools {
+    display: flex;
+
+    ion-button {
+      --padding-start: 4px;
+      --padding-end: 4px;
+      margin: 0;
+      height: 32px;
+    }
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 8px;
+    margin: 8px 0 4px;
+  }
+
+  ion-textarea {
+    font-size: 14px;
+    --padding-start: 2px;
+  }
+}
+
+.chip ion-icon {
+  font-size: 14px;
+}
+
+.save {
+  margin-top: 24px;
+}

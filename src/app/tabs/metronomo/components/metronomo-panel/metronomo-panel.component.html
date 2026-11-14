@@ -1,0 +1,198 @@
+@let c = m.config();
+
+<!-- Pulsos del compás: tocá uno para cambiar su acento -->
+<div class="beats" role="group" aria-label="Pulsos del compás. Tocá un pulso para cambiar su acento.">
+  @for (acento of c.acentos; track $index) {
+    <button
+      type="button"
+      class="beat"
+      [class]="'beat beat--' + acento"
+      [class.is-active]="pulsoActivo($index)"
+      [attr.aria-label]="'Pulso ' + ($index + 1) + ', ' + nombresAcento[acento]"
+      (click)="m.rotarAcento($index)">
+      <span class="beat__bar"></span>
+      <span class="beat__num">{{ $index + 1 }}</span>
+    </button>
+  }
+</div>
+<p class="hint">Tocá un pulso para cambiar el acento</p>
+
+<!-- Tempo -->
+<div class="tempo">
+  <button
+    type="button"
+    class="round-btn"
+    aria-label="Bajar tempo"
+    (pointerdown)="empezarRepetir(-1)"
+    (pointerup)="pararRepetir()"
+    (pointerleave)="pararRepetir()"
+    (pointercancel)="pararRepetir()">
+    <ion-icon name="remove" aria-hidden="true"></ion-icon>
+  </button>
+
+  <div class="tempo__display" [class.is-pulse]="m.pulso()?.sub === 0 && m.pulso()?.beat === 0">
+    <span class="tempo__bpm" aria-live="polite">{{ c.bpm }}</span>
+    <span class="tempo__unit">BPM · {{ m.nombreTempo() }}</span>
+  </div>
+
+  <button
+    type="button"
+    class="round-btn"
+    aria-label="Subir tempo"
+    (pointerdown)="empezarRepetir(1)"
+    (pointerup)="pararRepetir()"
+    (pointerleave)="pararRepetir()"
+    (pointercancel)="pararRepetir()">
+    <ion-icon name="add" aria-hidden="true"></ion-icon>
+  </button>
+</div>
+
+<ion-range
+  class="tempo-range"
+  aria-label="Tempo en BPM"
+  [min]="bpmMin"
+  [max]="bpmMax"
+  [step]="1"
+  [value]="c.bpm"
+  (ionInput)="onRango($event)">
+</ion-range>
+
+<!-- Transporte -->
+<div class="transport">
+  <button type="button" class="side-btn" (click)="m.tap()" aria-label="Tap tempo: tocá al ritmo para marcar el tempo">
+    <ion-icon name="hand-left-outline" aria-hidden="true"></ion-icon>
+    <span>Tap</span>
+  </button>
+
+  <button
+    type="button"
+    class="play-btn"
+    [class.is-playing]="m.sonando()"
+    [attr.aria-label]="m.sonando() ? 'Detener' : 'Iniciar'"
+    (click)="m.alternar()">
+    <ion-icon [name]="m.sonando() ? 'stop' : 'play'" aria-hidden="true"></ion-icon>
+  </button>
+
+  <div class="side-btn side-btn--info" aria-live="polite">
+    <strong>{{ m.compasesTocados() }}</strong>
+    <span>compases</span>
+  </div>
+</div>
+
+<!-- Compás y subdivisión -->
+<h3 class="section-title">Compás</h3>
+<div class="card">
+  <div class="signature">
+    <ion-select
+      label="Pulsos"
+      labelPlacement="stacked"
+      fill="outline"
+      interface="popover"
+      [value]="c.pulsos"
+      (ionChange)="onPulsos($event)">
+      @for (n of pulsosOpciones; track n) {
+        <ion-select-option [value]="n">{{ n }}</ion-select-option>
+      }
+    </ion-select>
+    <span class="signature__slash">/</span>
+    <ion-select
+      label="Figura"
+      labelPlacement="stacked"
+      fill="outline"
+      interface="popover"
+      [value]="c.figura"
+      (ionChange)="onFigura($event)">
+      <ion-select-option [value]="4">4 (negra)</ion-select-option>
+      <ion-select-option [value]="8">8 (corchea)</ion-select-option>
+    </ion-select>
+  </div>
+
+  <p class="label">Subdivisión</p>
+  <div class="chip-grid">
+    @for (s of subdivisiones; track s.id) {
+      <button
+        type="button"
+        class="chip"
+        [class.is-on]="c.subdivision === s.id"
+        [attr.aria-pressed]="c.subdivision === s.id"
+        (click)="m.actualizar({ subdivision: s.id })">
+        <span class="sym" aria-hidden="true">{{ s.simbolo }}</span>{{ s.nombre }}
+      </button>
+    }
+  </div>
+</div>
+
+<!-- Sonido -->
+<h3 class="section-title">Sonido</h3>
+<div class="card">
+  <ion-segment [value]="c.sonido" (ionChange)="onSonido($event)">
+    @for (s of sonidos; track s.id) {
+      <ion-segment-button [value]="s.id">
+        <ion-label>{{ s.nombre }}</ion-label>
+      </ion-segment-button>
+    }
+  </ion-segment>
+
+  <ion-range
+    class="volume"
+    aria-label="Volumen"
+    [min]="0"
+    [max]="100"
+    [value]="c.volumen * 100"
+    (ionInput)="onVolumen($event)">
+    <ion-icon slot="start" name="volume-low-outline" aria-hidden="true"></ion-icon>
+    <ion-icon slot="end" name="volume-high-outline" aria-hidden="true"></ion-icon>
+  </ion-range>
+</div>
+
+<!-- Entrenador de velocidad -->
+<h3 class="section-title">Entrenador de velocidad</h3>
+<div class="card">
+  <ion-toggle [checked]="c.entrenador.activo" (ionChange)="onEntrenadorActivo($event)" justify="space-between">
+    Subir el tempo automáticamente
+  </ion-toggle>
+
+  @if (c.entrenador.activo) {
+    <div class="trainer">
+      <ion-input
+        type="number"
+        label="Cada (compases)"
+        labelPlacement="stacked"
+        fill="outline"
+        inputmode="numeric"
+        [min]="1"
+        [max]="32"
+        [value]="c.entrenador.cadaCompases"
+        (ionChange)="onEntrenadorNumero('cadaCompases', $event.detail.value)">
+      </ion-input>
+      <ion-input
+        type="number"
+        label="Sumar (BPM)"
+        labelPlacement="stacked"
+        fill="outline"
+        inputmode="numeric"
+        [min]="1"
+        [max]="20"
+        [value]="c.entrenador.incremento"
+        (ionChange)="onEntrenadorNumero('incremento', $event.detail.value)">
+      </ion-input>
+      <ion-input
+        type="number"
+        label="Hasta (BPM)"
+        labelPlacement="stacked"
+        fill="outline"
+        inputmode="numeric"
+        [min]="bpmMin"
+        [max]="bpmMax"
+        [value]="c.entrenador.bpmMax"
+        (ionChange)="onEntrenadorNumero('bpmMax', $event.detail.value)">
+      </ion-input>
+    </div>
+    <p class="hint hint--left">
+      Cada {{ c.entrenador.cadaCompases }} compases suma {{ c.entrenador.incremento }} BPM hasta llegar a
+      {{ c.entrenador.bpmMax }}.
+    </p>
+  }
+</div>
+
+<p class="hint keys">Atajos: <kbd>Espacio</kbd> play/stop · <kbd>↑</kbd><kbd>↓</kbd> tempo · <kbd>T</kbd> tap</p>

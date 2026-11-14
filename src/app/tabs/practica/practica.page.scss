@@ -1,0 +1,272 @@
+/* ---------- Sesión en curso ---------- */
+.live {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-color: rgba(var(--ion-color-primary-rgb), 0.4);
+
+  &__dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ion-color-danger);
+    box-shadow: 0 0 0 4px rgba(var(--ion-color-danger-rgb), 0.18);
+    animation: pulso 1.2s ease-in-out infinite;
+    flex-shrink: 0;
+
+    &.is-paused {
+      background: var(--app-muted);
+      box-shadow: none;
+      animation: none;
+    }
+  }
+
+  &__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+
+    span {
+      font-size: 13px;
+      color: var(--app-muted);
+    }
+  }
+
+  ion-icon {
+    color: var(--app-muted);
+  }
+}
+
+@keyframes pulso {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* ---------- Objetivo semanal ---------- */
+.hero {
+  background: var(--app-hero-gradient);
+  color: #fff;
+  border-radius: var(--app-radius-lg);
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 14px 30px rgba(var(--ion-color-primary-rgb), 0.3);
+
+  p {
+    margin: 0;
+  }
+
+  &__goal {
+    font-size: 13px;
+    opacity: 0.85;
+  }
+
+  &__value {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+
+    span {
+      font-size: 15px;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+  }
+
+  &__bar {
+    height: 8px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.25);
+    margin: 12px 0 8px;
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      background: #fff;
+      border-radius: inherit;
+      transition: width 0.4s;
+    }
+  }
+
+  &__hint {
+    font-size: 12px;
+    opacity: 0.9;
+  }
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+/* ---------- Calendario ---------- */
+.cal__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0 6px;
+}
+
+.cal__title {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ion-text-color);
+  cursor: pointer;
+}
+
+.cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal__head {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--app-muted);
+  padding-bottom: 4px;
+}
+
+.cal__day {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font: inherit;
+  color: var(--ion-text-color);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  border-radius: 12px;
+
+  &.is-out {
+    opacity: 0.35;
+  }
+
+  &.is-selected {
+    background: var(--app-chip-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ion-color-primary);
+  }
+}
+
+.cal__num {
+  --fill: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  background: rgba(var(--ion-color-primary-rgb), calc(var(--fill) * 0.9));
+  color: var(--ion-text-color);
+
+  .is-today & {
+    box-shadow: inset 0 0 0 2px var(--ion-color-primary);
+  }
+}
+
+.cal__dots {
+  display: flex;
+  gap: 2px;
+  height: 5px;
+
+  i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--ion-color-secondary);
+  }
+}
+
+.cal__legend {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--app-muted);
+  margin: 10px 0 0;
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.lg {
+  display: inline-block;
+  border-radius: 50%;
+
+  &--fill {
+    width: 10px;
+    height: 10px;
+    background: rgba(var(--ion-color-primary-rgb), 0.7);
+  }
+
+  &--dot {
+    width: 6px;
+    height: 6px;
+    background: var(--ion-color-secondary);
+  }
+}
+
+/* ---------- Día ---------- */
+.empty-day p {
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 14px;
+}
+
+.routine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+
+  &__info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    min-width: 0;
+
+    span {
+      font-size: 13px;
+      color: var(--app-muted);
+    }
+  }
+}
+
+.note {
+  font-style: italic;
+}
+
+.muted {
+  color: var(--app-muted);
+}
+
+.modal-intro {
+  color: var(--app-muted);
+  font-size: 14px;
+  margin-top: 0;
+}

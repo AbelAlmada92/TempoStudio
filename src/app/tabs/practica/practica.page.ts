@@ -8,7 +8,7 @@ import { RutinasService, minutosRutina, rutinaToca } from '../../services/rutina
 import { SesionesService } from '../../services/sesiones.service';
 import { SesionEnCursoService } from '../../services/sesion-en-curso.service';
 import { PomodoroService } from '../../services/pomodoro.service';
-import { Rutina, Sesion } from '../../models/practica.model';
+import { Rutina, Sesion, SonidoAlarma } from '../../models/practica.model';
 import {
   DIAS_CORTOS,
   DIAS_LARGOS,
@@ -223,7 +223,7 @@ export class PracticaPage {
           type: 'checkbox',
           label: `Usar pomodoro (${c.trabajo}/${c.descansoCorto} min)`,
           value: 'pomodoro',
-          checked: this.leerUsarPomodoro(),
+          checked: this.usarPomodoro(),
         },
       ],
       buttons: [
@@ -232,7 +232,7 @@ export class PracticaPage {
           text: 'Empezar',
           handler: (valores: string[]) => {
             const usar = valores.includes('pomodoro');
-            this.guardarUsarPomodoro(usar);
+            this.setUsarPomodoro(usar);
             this.sesionEnCurso.iniciar(rutina, usar);
             this.router.navigate(['/tabs/practica/sesion']);
           },
@@ -242,19 +242,28 @@ export class PracticaPage {
     await alerta.present();
   }
 
-  private leerUsarPomodoro(): boolean {
-    try {
-      return localStorage.getItem('ts-usar-pomodoro') === '1';
-    } catch {
-      return false;
-    }
-  }
+  /** Preferencia "usar pomodoro" (queda marcada por defecto al empezar una sesión). */
+  readonly usarPomodoro = signal(leerUsarPomodoro());
 
-  private guardarUsarPomodoro(v: boolean) {
+  setUsarPomodoro(v: boolean) {
+    this.usarPomodoro.set(v);
     try {
       localStorage.setItem('ts-usar-pomodoro', v ? '1' : '0');
     } catch {
-      /* ignorar */
+      /* sin almacenamiento */
     }
+  }
+
+  nombreAlarma(id: SonidoAlarma) {
+    return { marimba: 'marimba', campana: 'campana', digital: 'despertador', gong: 'gong', ninguno: 'sin sonido' }[id];
+  }
+
+}
+
+function leerUsarPomodoro(): boolean {
+  try {
+    return localStorage.getItem('ts-usar-pomodoro') === '1';
+  } catch {
+    return false;
   }
 }

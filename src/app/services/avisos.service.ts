@@ -26,6 +26,15 @@ export class AvisosService {
     }
   }
 
+  /** Vibración de aviso (en el navegador no hace nada si no hay soporte). */
+  async vibrar() {
+    try {
+      await Haptics.notification({ type: NotificationType.Warning });
+    } catch {
+      navigator.vibrate?.([200, 100, 200]);
+    }
+  }
+
   /** Pide permiso para notificaciones (una vez). */
   async pedirPermiso(): Promise<boolean> {
     if (this.permiso !== null) return this.permiso;

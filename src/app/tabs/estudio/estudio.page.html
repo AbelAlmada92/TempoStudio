@@ -1,0 +1,85 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Estudio</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="nuevo()" appTip="Crear un proyecto de grabación" tipLado="abajo">
+        <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
+        Nuevo
+      </ion-button>
+      <app-avatar-perfil></app-avatar-perfil>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-wrap">
+    <div class="intro">
+      <ion-icon name="mic-outline" aria-hidden="true"></ion-icon>
+      <div>
+        <strong>Grabá por capas</strong>
+        <span>Sumá pistas una sobre otra, agregá una batería, cambiá el tono de una toma y descargá la mezcla en WAV o MP3.</span>
+      </div>
+    </div>
+
+    @let lista = proyectos.proyectos();
+    @let uso = proyectos.uso();
+    @if (lista === undefined) {
+      <div class="card"><ion-skeleton-text [animated]="true" style="height: 52px"></ion-skeleton-text></div>
+    } @else if (lista.length === 0) {
+      <app-empty-state icon="albums-outline" fase="Empezá acá" titulo="Todavía no tenés proyectos"
+        descripcion="Un proyecto es una canción o idea musical con sus pistas grabadas y su batería."
+        [items]="['Grabá una guitarra rítmica', 'Sumá una melodía encima', 'Pasá una toma una octava abajo para hacer de bajo']">
+      </app-empty-state>
+      <ion-button expand="block" class="btn-primary" (click)="nuevo()">
+        <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>Crear mi primer proyecto
+      </ion-button>
+    } @else {
+      <div class="projects">
+        @for (p of lista; track p.id) {
+          <div class="project card" role="button" tabindex="0" (click)="abrir(p)" (keydown.enter)="abrir(p)">
+            <span class="project__icon" aria-hidden="true"><ion-icon name="albums-outline"></ion-icon></span>
+            <span class="project__info">
+              <strong>{{ p.nombre }}</strong>
+              <span>
+                {{ p.pistas.length }} {{ p.pistas.length === 1 ? 'pista' : 'pistas' }}
+                @if (p.bateria.activa) { · batería }
+                · {{ p.bpm }} BPM · {{ p.pulsos }}/4
+              </span>
+              <small>
+                Editado {{ p.actualizadoEn | date: 'd/M/yy HH:mm' }}
+                @if (uso?.porProyecto?.[p.id]; as bytes) { · {{ tamano(bytes) }} }
+              </small>
+            </span>
+            <ion-button fill="clear" color="medium" (click)="eliminar(p, $event)" aria-label="Eliminar proyecto"
+              appTip="Eliminar proyecto">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button>
+          </div>
+        }
+      </div>
+    }
+
+    <div class="storage" [class.is-risk]="uso?.persistente === false">
+      <ion-icon [name]="uso?.persistente ? 'shield-checkmark-outline' : 'phone-portrait-outline'" aria-hidden="true"></ion-icon>
+      <div>
+        <strong>
+          Guardado en este dispositivo
+          @if (uso) { · {{ tamano(uso.total) }} }
+        </strong>
+        @if (uso?.persistente === true) {
+          <span>Protegido: el sistema no lo borra aunque falte espacio.</span>
+        } @else if (uso?.persistente === false) {
+          <span>El navegador puede borrarlo si el dispositivo se queda sin espacio. Descargá la mezcla de lo que no quieras perder.</span>
+        } @else {
+          <span>Descargá la mezcla de lo que no quieras perder: las grabaciones no se suben a la nube.</span>
+        }
+        @if (uso?.disponible != null && uso!.disponible! < 200 * 1024 * 1024) {
+          <span class="warn">Queda poco espacio libre ({{ tamano(uso!.disponible!) }}).</span>
+        }
+        @if (uso && uso.liberado > 0) {
+          <span>Se liberaron {{ tamano(uso.liberado) }} de versiones de tono que ya no se usaban.</span>
+        }
+      </div>
+    </div>
+  </div>
+</ion-content>

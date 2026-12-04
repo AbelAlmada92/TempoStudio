@@ -230,6 +230,35 @@
   }
 }
 
+/* Tap tempo: 4 puntitos que se van llenando */
+.tap {
+  min-width: 76px;
+
+  &.is-tapping ion-icon {
+    background: rgba(var(--ion-color-primary-rgb), 0.16);
+    color: var(--ion-color-primary);
+  }
+
+  &__dots {
+    display: flex;
+    gap: 4px;
+    height: 6px;
+
+    i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--app-border);
+      transition: background 0.1s, transform 0.1s;
+
+      &.is-on {
+        background: var(--ion-color-primary);
+        transform: scale(1.2);
+      }
+    }
+  }
+}
+
 /* ---------- Ajustes ---------- */
 .signature {
   display: flex;

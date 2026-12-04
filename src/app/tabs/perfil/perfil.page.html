@@ -1,5 +1,10 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()" aria-label="Volver" appTip="Volver" tipLado="abajo">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
     <ion-title>Perfil</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -9,12 +14,24 @@
     @if (perfiles.perfil$ | async; as p) {
       <div class="card profile">
         <div class="profile__head">
-          <div class="avatar" aria-hidden="true">{{ iniciales(p) }}</div>
+          <button type="button" class="avatar" [class.is-busy]="subiendoFoto" (click)="cambiarFoto(p)"
+            [attr.aria-label]="p.foto ? 'Cambiar foto de perfil' : 'Agregar foto de perfil'"
+            [appTip]="p.foto ? 'Cambiar foto' : 'Agregar una foto (cámara o galería)'">
+            @if (p.foto) {
+              <img [src]="p.foto" alt="" />
+            } @else {
+              {{ iniciales(p) }}
+            }
+            @if (subiendoFoto) {
+              <ion-spinner name="crescent" class="avatar__spin"></ion-spinner>
+            }
+            <span class="avatar__badge" aria-hidden="true"><ion-icon name="camera"></ion-icon></span>
+          </button>
           <div class="profile__who">
             <h2>{{ p.nombre }} {{ p.apellido }}</h2>
             <p>{{ p.email }}</p>
           </div>
-          <ion-button fill="clear" routerLink="/tabs/perfil/editar" aria-label="Editar perfil">
+          <ion-button fill="clear" routerLink="/tabs/perfil/editar" aria-label="Editar perfil" appTip="Editar tu perfil musical">
             <ion-icon slot="icon-only" name="create-outline"></ion-icon>
           </ion-button>
         </div>

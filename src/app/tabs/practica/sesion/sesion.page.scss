@@ -149,6 +149,26 @@
     }
   }
 
+  &--off {
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border-style: dashed;
+
+    > ion-icon {
+      font-size: 24px;
+      color: var(--ion-color-primary);
+    }
+  }
+
+  &__hint {
+    display: block;
+    font-size: 13px;
+    color: var(--app-muted);
+  }
+
   &__count {
     font-weight: 800;
     font-size: 18px;

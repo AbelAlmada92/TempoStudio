@@ -6,7 +6,7 @@
     <ion-title>{{ id ? 'Editar rutina' : 'Nueva rutina' }}</ion-title>
     @if (id) {
       <ion-buttons slot="end">
-        <ion-button color="danger" (click)="eliminar()" aria-label="Eliminar rutina">
+        <ion-button color="danger" (click)="eliminar()" aria-label="Eliminar rutina" appTip="Eliminar rutina" tipLado="abajo">
           <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
         </ion-button>
       </ion-buttons>
@@ -90,13 +90,13 @@
               [class.ion-touched]="intento">
             </ion-input>
             <div class="block__tools">
-              <ion-button fill="clear" size="small" [disabled]="i === 0" (click)="mover(i, -1)" aria-label="Subir bloque">
+              <ion-button fill="clear" size="small" [disabled]="i === 0" (click)="mover(i, -1)" aria-label="Subir bloque" appTip="Mover arriba">
                 <ion-icon slot="icon-only" name="chevron-up"></ion-icon>
               </ion-button>
-              <ion-button fill="clear" size="small" [disabled]="ultimo" (click)="mover(i, 1)" aria-label="Bajar bloque">
+              <ion-button fill="clear" size="small" [disabled]="ultimo" (click)="mover(i, 1)" aria-label="Bajar bloque" appTip="Mover abajo">
                 <ion-icon slot="icon-only" name="chevron-down"></ion-icon>
               </ion-button>
-              <ion-button fill="clear" size="small" color="danger" (click)="quitarBloque(i)" aria-label="Quitar bloque">
+              <ion-button fill="clear" size="small" color="danger" (click)="quitarBloque(i)" aria-label="Quitar bloque" appTip="Quitar bloque">
                 <ion-icon slot="icon-only" name="close"></ion-icon>
               </ion-button>
             </div>

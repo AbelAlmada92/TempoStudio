@@ -33,6 +33,9 @@ export interface Pulso {
 
 export const BPM_MIN = 30;
 export const BPM_MAX = 300;
+export const TAP_MINIMO = 4;
+const TAP_VENTANA = 8;
+const TAP_REINICIO_MS = 2500;
 const CICLO_ACENTO: NivelAcento[] = ['fuerte', 'normal', 'suave', 'silencio'];
 
 /** Cada cuánto se despierta el programador (ms) y cuánto audio agenda por adelantado (s). */
@@ -65,6 +68,11 @@ export class MetronomoService {
   private sub = 0;
   private visuales: ReturnType<typeof setTimeout>[] = [];
   private taps: number[] = [];
+  private tapReinicio?: ReturnType<typeof setTimeout>;
+  /** Toques de la serie actual (0..TAP_MINIMO) para mostrar el progreso. */
+  readonly tapCuenta = signal(0);
+  /** Tempo estimado mientras se toca (se aplica recién al llegar a TAP_MINIMO). */
+  readonly tapBpm = signal<number | null>(null);
 
   // ---------- Transporte ----------
 
@@ -133,17 +141,46 @@ export class MetronomoService {
     }
   }
 
-  /** Tap tempo: promedia los últimos toques (se reinicia tras 2 s sin tocar). */
+  /**
+   * Tap tempo: hacen falta TAP_MINIMO toques para fijar el tempo (con 1 o 2 es muy impreciso).
+   * Después sigue afinando con el promedio de los últimos toques, descarta toques
+   * muy desparejos y se reinicia tras TAP_REINICIO_MS sin tocar.
+   */
   tap() {
     const ahora = performance.now();
-    if (this.taps.length && ahora - this.taps[this.taps.length - 1] > 2000) this.taps = [];
+    const ultimo = this.taps[this.taps.length - 1];
+    if (ultimo !== undefined && ahora - ultimo > TAP_REINICIO_MS) this.taps = [];
+
+    // Un intervalo que se aparta más de 40% de la mediana: empezamos una serie nueva.
+    if (this.taps.length >= 3) {
+      const intervalos = this.intervalosTap();
+      const med = mediana(intervalos);
+      const nuevo = ahora - ultimo!;
+      if (Math.abs(nuevo - med) / med > 0.4) this.taps = [ultimo!];
+    }
+
     this.taps.push(ahora);
-    this.taps = this.taps.slice(-5);
+    this.taps = this.taps.slice(-TAP_VENTANA);
+    this.tapCuenta.set(Math.min(this.taps.length, TAP_MINIMO));
+
+    clearTimeout(this.tapReinicio);
+    this.tapReinicio = setTimeout(() => {
+      this.taps = [];
+      this.tapCuenta.set(0);
+      this.tapBpm.set(null);
+    }, TAP_REINICIO_MS);
+
     if (this.taps.length < 2) return;
-    const intervalos = this.taps.slice(1).map((t, i) => t - this.taps[i]);
-    const promedio = intervalos.reduce((a, b) => a + b, 0) / intervalos.length;
-    this.setBpm(60000 / promedio);
+    const intervalos = this.intervalosTap();
+    const bpm = Math.round(60000 / (intervalos.reduce((a, b) => a + b, 0) / intervalos.length));
+    this.tapBpm.set(Math.min(BPM_MAX, Math.max(BPM_MIN, bpm)));
+    if (this.taps.length >= TAP_MINIMO) this.setBpm(bpm);
   }
+
+  private intervalosTap(): number[] {
+    return this.taps.slice(1).map((t, i) => t - this.taps[i]);
+  }
+
 
   // ---------- Programador ----------
 
@@ -260,4 +297,10 @@ export function nombreTempo(bpm: number): string {
   if (bpm < 176) return 'Vivace';
   if (bpm < 200) return 'Presto';
   return 'Prestissimo';
+}
+
+function mediana(v: number[]): number {
+  const o = [...v].sort((a, b) => a - b);
+  const m = o.length >> 1;
+  return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2;
 }

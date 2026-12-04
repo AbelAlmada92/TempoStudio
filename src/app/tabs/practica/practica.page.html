@@ -2,9 +2,11 @@
   <ion-toolbar>
     <ion-title>Práctica</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="configAbierta = true" aria-label="Ajustes del pomodoro">
-        <ion-icon slot="icon-only" name="timer-outline"></ion-icon>
+      <ion-button (click)="configAbierta = true" appTip="Configurar el pomodoro y su alarma" tipLado="abajo">
+        <span slot="start" class="tomato" aria-hidden="true">🍅</span>
+        Pomodoro
       </ion-button>
+      <app-avatar-perfil></app-avatar-perfil>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -44,13 +46,30 @@
     }
 
     <div class="actions">
-      <ion-button expand="block" class="btn-primary" (click)="empezar(null)">
+      <ion-button expand="block" class="btn-primary" (click)="empezar(null)" appTip="Cronometrá tu práctica sin una rutina">
         <ion-icon slot="start" name="play" aria-hidden="true"></ion-icon>
         Práctica libre
       </ion-button>
-      <ion-button expand="block" fill="outline" (click)="nuevaRutina()">
+      <ion-button expand="block" fill="outline" (click)="nuevaRutina()" appTip="Armá una rutina con bloques y días">
         <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
         Nueva rutina
+      </ion-button>
+    </div>
+
+    <!-- Pomodoro -->
+    @let pc = pomodoro.config();
+    <div class="card pomo-card" [class.is-on]="usarPomodoro()">
+      <span class="pomo-card__icon" aria-hidden="true">🍅</span>
+      <div class="pomo-card__info">
+        <strong>Modo pomodoro</strong>
+        <span>{{ pc.trabajo }} min de práctica · {{ pc.descansoCorto }} de descanso · alarma {{ nombreAlarma(pc.alarma) }}</span>
+      </div>
+      <ion-toggle aria-label="Usar pomodoro en mis sesiones" [checked]="usarPomodoro()"
+        (ionChange)="setUsarPomodoro($event.detail.checked)"></ion-toggle>
+      <ion-button class="pomo-card__cfg" fill="clear" size="small" (click)="configAbierta = true"
+        appTip="Duración de práctica y descansos, sonido de la alarma">
+        <ion-icon slot="start" name="settings-outline" aria-hidden="true"></ion-icon>
+        Configurar
       </ion-button>
     </div>
 
@@ -63,11 +82,11 @@
       </ion-segment>
 
       <div class="cal__nav">
-        <ion-button fill="clear" size="small" (click)="mover(-1)" aria-label="Anterior">
+        <ion-button fill="clear" size="small" (click)="mover(-1)" aria-label="Anterior" [appTip]="modo() === 'semana' ? 'Semana anterior' : 'Mes anterior'">
           <ion-icon slot="icon-only" name="chevron-back"></ion-icon>
         </ion-button>
-        <button type="button" class="cal__title" (click)="irAHoy()" title="Ir a hoy">{{ tituloPeriodo() }}</button>
-        <ion-button fill="clear" size="small" (click)="mover(1)" aria-label="Siguiente">
+        <button type="button" class="cal__title" (click)="irAHoy()" appTip="Volver a hoy">{{ tituloPeriodo() }}</button>
+        <ion-button fill="clear" size="small" (click)="mover(1)" aria-label="Siguiente" [appTip]="modo() === 'semana' ? 'Semana siguiente' : 'Mes siguiente'">
           <ion-icon slot="icon-only" name="chevron-forward"></ion-icon>
         </ion-button>
       </div>

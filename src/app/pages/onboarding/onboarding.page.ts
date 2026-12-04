@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService, mensajeErrorAuth } from '../../services/auth.service';
 import { PerfilService } from '../../services/perfil.service';
+import { BienvenidaService } from '../../services/bienvenida.service';
 import { NotificationService } from '../../services/notification.service';
 import { DatosPerfil } from '../../models/perfil.model';
 
@@ -12,6 +13,7 @@ import { DatosPerfil } from '../../models/perfil.model';
   standalone: false,
 })
 export class OnboardingPage implements OnInit {
+  private bienvenida = inject(BienvenidaService);
   private auth = inject(AuthService);
   private perfiles = inject(PerfilService);
   private router = inject(Router);
@@ -37,7 +39,7 @@ export class OnboardingPage implements OnInit {
     this.guardando = true;
     try {
       await this.perfiles.guardarDatos(user.uid, user.email ?? '', datos);
-      this.notify.ok(`¡Listo, ${datos.nombre}! Tu perfil está armado.`);
+      this.bienvenida.marcarUsuarioNuevo();
       await this.router.navigateByUrl('/tabs', { replaceUrl: true });
     } catch (e) {
       console.error(e);

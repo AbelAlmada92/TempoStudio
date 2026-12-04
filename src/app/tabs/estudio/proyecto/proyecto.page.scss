@@ -1,0 +1,591 @@
+.title-btn {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  padding: 4px 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ---------- Transporte ---------- */
+.transport {
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &.is-rec {
+    border-color: rgba(var(--ion-color-danger-rgb), 0.6);
+    box-shadow: 0 0 0 3px rgba(var(--ion-color-danger-rgb), 0.15);
+  }
+
+  &__time {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  &__clock {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__bar {
+    font-size: 14px;
+    color: var(--app-muted);
+    font-variant-numeric: tabular-nums;
+
+    .count {
+      color: var(--ion-color-danger);
+    }
+  }
+
+  &__buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 22px;
+    margin: 12px 0 6px;
+  }
+
+  &__settings {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr 1fr;
+    gap: 8px;
+    margin-top: 14px;
+  }
+}
+
+.tbtn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  background: var(--app-chip-bg);
+  color: var(--ion-text-color);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+  }
+
+  &--play {
+    width: 72px;
+    height: 72px;
+    font-size: 30px;
+    background: var(--app-hero-gradient);
+    color: #fff;
+    box-shadow: 0 12px 26px rgba(var(--ion-color-primary-rgb), 0.35);
+  }
+
+  &--rec {
+    .rec-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--ion-color-danger);
+      transition: border-radius 0.2s;
+    }
+
+    &.is-on {
+      background: rgba(var(--ion-color-danger-rgb), 0.15);
+
+      .rec-dot {
+        border-radius: 4px;
+        animation: latido 1s ease-in-out infinite;
+      }
+    }
+  }
+}
+
+@keyframes latido {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--ion-color-danger);
+
+  &__bar {
+    flex: 1;
+    height: 8px;
+    border-radius: 8px;
+    background: var(--app-chip-bg);
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      background: var(--ion-color-success);
+      transition: width 0.08s linear;
+
+      &.is-hot {
+        background: var(--ion-color-danger);
+      }
+    }
+  }
+}
+
+.mini {
+  background: var(--app-chip-bg);
+  border-radius: 12px;
+  padding: 8px 10px;
+  min-width: 0;
+
+  &__label {
+    display: block;
+    font-size: 11px;
+    color: var(--app-muted);
+    margin-bottom: 2px;
+  }
+
+  &__stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    strong {
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--ion-card-background, var(--ion-background-color));
+      color: var(--ion-text-color);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.4;
+      }
+    }
+  }
+
+  &__seg {
+    min-height: 28px;
+
+    ion-segment-button {
+      min-height: 28px;
+      min-width: 0;
+      font-size: 13px;
+    }
+  }
+}
+
+.toggles {
+  margin-top: 12px;
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--app-muted);
+  margin: 10px 2px 14px;
+
+  &.small {
+    font-size: 12px;
+    justify-content: center;
+    margin-top: 4px;
+  }
+}
+
+/* ---------- Línea de tiempo ---------- */
+.timeline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+
+  // Sin esto, la grilla de la batería ensancha toda la columna en pantallas angostas.
+  > * {
+    min-width: 0;
+  }
+}
+
+.ruler {
+  position: relative;
+  height: 24px;
+  border-bottom: 1px solid var(--app-border);
+  cursor: pointer;
+
+  &__mark {
+    position: absolute;
+    bottom: 2px;
+    font-size: 11px;
+    color: var(--app-muted);
+    padding-left: 3px;
+    border-left: 1px solid var(--app-border);
+    line-height: 1;
+  }
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ion-color-danger);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.track {
+  --c: var(--ion-color-primary);
+  background: var(--ion-card-background, var(--ion-background-color));
+  border: 1px solid var(--app-border);
+  border-left: 4px solid var(--c);
+  border-radius: 14px;
+  padding: 8px 10px 4px;
+  transition: opacity 0.2s;
+
+  &.is-off .lane,
+  &.is-off .track__mix {
+    opacity: 0.45;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+
+    ion-button {
+      margin: 0;
+    }
+  }
+
+  &__icon {
+    font-size: 20px;
+  }
+
+  &__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c);
+    flex-shrink: 0;
+  }
+
+  &__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+
+    &--btn {
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: 700;
+      text-align: left;
+      padding: 0;
+      cursor: pointer;
+    }
+  }
+
+  &__mix {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 16%, transparent);
+  color: var(--c);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ms {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  background: none;
+  color: var(--app-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  &.is-on {
+    background: var(--ion-color-medium);
+    border-color: var(--ion-color-medium);
+    color: #fff;
+  }
+
+  &--solo.is-on {
+    background: var(--ion-color-warning);
+    border-color: var(--ion-color-warning);
+    color: #222;
+  }
+}
+
+.lane {
+  position: relative;
+  height: 52px;
+  margin: 4px 0;
+  border-radius: 8px;
+  background: var(--app-chip-bg);
+  overflow: hidden;
+  cursor: pointer;
+
+  &__busy {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(var(--ion-background-color-rgb, 255, 255, 255), 0.7);
+    z-index: 3;
+  }
+}
+
+.wave {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  height: calc(100% - 8px);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+
+  rect {
+    fill: var(--c);
+  }
+}
+
+.vol,
+.pan {
+  padding: 0;
+  --bar-height: 3px;
+  --knob-size: 16px;
+
+  ion-icon,
+  .pan__lr {
+    font-size: 14px;
+    color: var(--app-muted);
+  }
+
+  .pan__lr {
+    font-size: 11px;
+    font-weight: 700;
+  }
+}
+
+/* ---------- Batería ---------- */
+.drums {
+  --c: #ff7a45;
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-bottom: 4px;
+  }
+
+  &__style {
+    min-width: 130px;
+    max-width: 160px;
+    font-weight: 600;
+  }
+
+  .vol {
+    flex: 1;
+    min-width: 110px;
+  }
+}
+
+.grid-wrap {
+  overflow-x: auto;
+  padding: 6px 0 4px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 52px repeat(var(--pasos), minmax(20px, 1fr));
+  gap: 3px;
+  min-width: calc(52px + var(--pasos) * 23px);
+
+  &__label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--app-muted);
+    align-self: center;
+    white-space: nowrap;
+  }
+}
+
+.cell {
+  height: 24px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--app-chip-bg);
+  cursor: pointer;
+  padding: 0;
+
+  &.is-beat {
+    background: color-mix(in srgb, var(--app-chip-bg) 70%, var(--ion-text-color) 8%);
+  }
+
+  &.is-on {
+    background: var(--c);
+  }
+
+  &.is-soft {
+    background: color-mix(in srgb, var(--c) 45%, transparent);
+  }
+
+  &.is-now {
+    outline: 2px solid var(--ion-text-color);
+    outline-offset: -2px;
+  }
+}
+
+.grid-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--app-muted);
+}
+
+/* ---------- Agregar / avanzados ---------- */
+.add {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.btn-rec {
+  --background: var(--ion-color-danger);
+  --background-activated: var(--ion-color-danger-shade);
+  --color: #fff;
+}
+
+.advanced {
+  margin-top: 16px;
+
+  summary {
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  &__text {
+    font-size: 13px;
+    color: var(--app-muted);
+  }
+}
+
+/* ---------- Hoja de ajustes de pista ---------- */
+.sheet-title {
+  margin: 18px 0 4px;
+  font-size: 15px;
+  font-weight: 800;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.sheet-text {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.semi {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  font-size: 14px;
+
+  strong {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.busy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+
+  ion-progress-bar {
+    flex: 1;
+  }
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.apply {
+  margin-top: 12px;
+}
+
+.nudges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 420px) {
+  .transport__settings {
+    grid-template-columns: 1fr 1fr;
+
+    .mini:nth-child(2) {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+  }
+
+  .add {
+    grid-template-columns: 1fr;
+  }
+}

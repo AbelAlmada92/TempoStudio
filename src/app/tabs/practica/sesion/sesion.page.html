@@ -93,15 +93,16 @@
       </div>
 
       <div class="controls">
-        <button type="button" class="ctrl" (click)="terminar()" aria-label="Terminar sesión">
+        <button type="button" class="ctrl" (click)="terminar()" aria-label="Terminar sesión" appTip="Terminar y ver el resumen">
           <ion-icon name="stop" aria-hidden="true"></ion-icon><span>Terminar</span>
         </button>
         <button type="button" class="ctrl ctrl--main" [class.is-paused]="!s.corriendo()" (click)="s.alternar()"
-          [attr.aria-label]="s.corriendo() ? 'Pausar' : 'Reanudar'">
+          [attr.aria-label]="s.corriendo() ? 'Pausar' : 'Reanudar'"
+          [appTip]="s.corriendo() ? 'Pausar (las pausas no cuentan como práctica)' : 'Seguir practicando'">
           <ion-icon [name]="s.corriendo() ? 'pause' : 'play'" aria-hidden="true"></ion-icon>
         </button>
         <button type="button" class="ctrl" (click)="s.siguiente()" [disabled]="e.actual >= e.bloques.length - 1"
-          aria-label="Siguiente bloque">
+          aria-label="Siguiente bloque" appTip="Pasar al siguiente bloque de la rutina">
           <ion-icon name="play-skip-forward" aria-hidden="true"></ion-icon><span>Siguiente</span>
         </button>
       </div>
@@ -114,8 +115,21 @@
             <strong>{{ nombreFase[pomodoro.fase()] }} · {{ reloj(pomodoro.restanteSeg()) }}</strong>
             <div class="pomo__bar"><span [style.width.%]="pomodoro.progreso() * 100"></span></div>
           </div>
-          <span class="pomo__count">{{ pomodoro.completados() }}</span>
+          <span class="pomo__count" appTip="Pomodoros completados en esta sesión">{{ pomodoro.completados() }}</span>
+          <ion-button fill="clear" size="small" (click)="configAbierta = true" aria-label="Ajustes del pomodoro"
+            appTip="Ajustes y alarma del pomodoro">
+            <ion-icon slot="icon-only" name="settings-outline"></ion-icon>
+          </ion-button>
         </div>
+      } @else if (!e.usarPomodoro) {
+        <button type="button" class="pomo pomo--off card" (click)="s.activarPomodoro()"
+          appTip="Bloques de {{ pomodoro.config().trabajo }} min con descansos y alarma">
+          <span class="pomo__icon" aria-hidden="true">🍅</span>
+          <span class="pomo__info"><strong>Activar pomodoro</strong>
+            <span class="pomo__hint">{{ pomodoro.config().trabajo }} min de práctica, {{ pomodoro.config().descansoCorto }} de descanso</span>
+          </span>
+          <ion-icon name="add-circle-outline" aria-hidden="true"></ion-icon>
+        </button>
       }
 
       <!-- Bloque actual -->
@@ -125,14 +139,15 @@
         @if (b.notas) { <p class="block__notes">{{ b.notas }}</p> }
 
         <div class="metro">
-          <button type="button" class="metro__btn" (click)="metronomo.sumarBpm(-5)" aria-label="Bajar 5 BPM">−5</button>
+          <button type="button" class="metro__btn" (click)="metronomo.sumarBpm(-5)" aria-label="Bajar 5 BPM" appTip="Bajar 5 BPM">−5</button>
           <div class="metro__bpm">
             <strong>{{ metronomo.bpm() }}</strong>
             <span>BPM @if (b.bpmObjetivo) { · objetivo {{ b.bpmObjetivo }} }</span>
           </div>
-          <button type="button" class="metro__btn" (click)="metronomo.sumarBpm(5)" aria-label="Subir 5 BPM">+5</button>
+          <button type="button" class="metro__btn" (click)="metronomo.sumarBpm(5)" aria-label="Subir 5 BPM" appTip="Subir 5 BPM">+5</button>
           <button type="button" class="metro__play" [class.is-on]="metronomo.sonando()" (click)="metronomo.alternar()"
-            [attr.aria-label]="metronomo.sonando() ? 'Detener metrónomo' : 'Iniciar metrónomo'">
+            [attr.aria-label]="metronomo.sonando() ? 'Detener metrónomo' : 'Iniciar metrónomo'"
+            [appTip]="metronomo.sonando() ? 'Detener metrónomo' : 'Iniciar metrónomo'">
             <ion-icon [name]="metronomo.sonando() ? 'stop' : 'pulse'" aria-hidden="true"></ion-icon>
           </button>
         </div>
@@ -161,4 +176,20 @@
       }
     }
   </div>
+
+  <ion-modal [isOpen]="configAbierta" (didDismiss)="configAbierta = false" [initialBreakpoint]="0.75" [breakpoints]="[0, 0.75, 1]">
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar>
+          <ion-title>Pomodoro</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="configAbierta = false">Listo</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <app-pomodoro-config></app-pomodoro-config>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>

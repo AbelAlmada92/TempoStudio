@@ -1,17 +1,205 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-title>Progreso</ion-title>
+    <ion-buttons slot="end">
+      <app-avatar-perfil></app-avatar-perfil>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="page-wrap">
-    <app-empty-state
-      icon="stats-chart-outline"
-      fase="Fase 6"
-      titulo="Progreso"
-      descripcion="Métricas de tu estudio para ver cómo avanzás semana a semana."
-      [items]="proximamente">
-    </app-empty-state>
+    <!-- Período -->
+    <ion-segment [value]="periodo()" (ionChange)="setPeriodo($event)" aria-label="Período">
+      <ion-segment-button value="semana"><ion-label>Semana</ion-label></ion-segment-button>
+      <ion-segment-button value="mes"><ion-label>Mes</ion-label></ion-segment-button>
+      <ion-segment-button value="trimestre"><ion-label>12 semanas</ion-label></ion-segment-button>
+    </ion-segment>
+
+    <div class="nav">
+      <ion-button fill="clear" size="small" (click)="mover(-1)" aria-label="Período anterior" appTip="Período anterior">
+        <ion-icon slot="icon-only" name="chevron-back"></ion-icon>
+      </ion-button>
+      <strong>{{ titulo() }}</strong>
+      <ion-button fill="clear" size="small" (click)="mover(1)" [disabled]="desplazamiento() === 0" aria-label="Período siguiente"
+        appTip="Período siguiente">
+        <ion-icon slot="icon-only" name="chevron-forward"></ion-icon>
+      </ion-button>
+    </div>
+
+    @if (cargando()) {
+      <div class="card"><ion-skeleton-text [animated]="true" style="height: 140px"></ion-skeleton-text></div>
+    } @else {
+      @let r = resumen();
+      @let c = cambio();
+
+      <!-- Número principal + indicadores -->
+      <div class="hero">
+        <span class="hero__label">Tiempo practicado</span>
+        <span class="hero__value">{{ duracion(r.minutos) }}</span>
+        @if (c !== null) {
+          <span class="hero__delta">
+            <ion-icon [name]="c >= 0 ? 'trending-up' : 'trending-down'" aria-hidden="true"></ion-icon>
+            {{ c >= 0 ? '+' : '' }}{{ c | number: '1.0-0' }}% vs. período anterior
+          </span>
+        } @else {
+          <span class="hero__delta">Sin datos del período anterior para comparar</span>
+        }
+        @if (periodo() === 'semana' && objetivoSemanal()) {
+          @let pct = (r.minutos / objetivoSemanal()) * 100;
+          <div class="hero__bar" role="progressbar" aria-label="Objetivo semanal" aria-valuemin="0" aria-valuemax="100"
+            [attr.aria-valuenow]="pct | number: '1.0-0'">
+            <span [style.width.%]="pct > 100 ? 100 : pct"></span>
+          </div>
+          <span class="hero__goal">{{ pct | number: '1.0-0' }}% del objetivo de {{ duracion(objetivoSemanal()) }}</span>
+        }
+      </div>
+
+      <div class="kpis">
+        <div class="kpi" appTip="Días seguidos con al menos 1 minuto de práctica">
+          <span class="kpi__icon" aria-hidden="true">🔥</span>
+          <strong>{{ racha().actual }}</strong>
+          <span>{{ racha().actual === 1 ? 'día de racha' : 'días de racha' }}</span>
+          <small>Mejor: {{ racha().mejor }}</small>
+        </div>
+        <div class="kpi">
+          <span class="kpi__icon" aria-hidden="true">🎯</span>
+          <strong>{{ r.sesiones }}</strong>
+          <span>{{ r.sesiones === 1 ? 'sesión' : 'sesiones' }}</span>
+          <small>{{ r.diasPracticados }} {{ r.diasPracticados === 1 ? 'día' : 'días' }} con práctica</small>
+        </div>
+        <div class="kpi">
+          <span class="kpi__icon" aria-hidden="true">⏱️</span>
+          <strong>{{ duracion(r.promedioMin) }}</strong>
+          <span>por sesión</span>
+          <small>promedio</small>
+        </div>
+        <div class="kpi">
+          <span class="kpi__icon" aria-hidden="true">🍅</span>
+          <strong>{{ r.pomodoros }}</strong>
+          <span>pomodoros</span>
+          <small>completados</small>
+        </div>
+      </div>
+
+      <!-- Minutos por día / semana -->
+      @let b = barras();
+      <div class="card chart-card">
+        <div class="chart-card__head">
+          <h3>{{ periodo() === 'trimestre' ? 'Minutos por semana' : 'Minutos por día' }}</h3>
+          <button type="button" class="link" (click)="verTabla.set(!verTabla())">{{ verTabla() ? 'Ver gráfico' : 'Ver tabla' }}</button>
+        </div>
+        @if (verTabla()) {
+          <table class="data-table">
+            <thead><tr><th>{{ periodo() === 'trimestre' ? 'Semana' : 'Día' }}</th><th>Minutos</th></tr></thead>
+            <tbody>
+              @for (v of b.valores; track $index) {
+                <tr [class.is-today]="$index === b.resaltar"><td>{{ b.largas[$index] }}</td><td>{{ v }}</td></tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <app-grafico tipo="barras" [etiquetas]="b.etiquetas" [etiquetasTooltip]="b.largas" [valores]="b.valores" sufijo=" min"
+            [referencia]="b.referencia" [referenciaTexto]="b.referencia ? 'Objetivo ' + b.referencia + ' min' : ''"
+            [resaltar]="b.resaltar" [alto]="210"
+            [descripcion]="'Minutos practicados. Total ' + duracion(r.minutos)"></app-grafico>
+          @if (b.referencia) {
+            <p class="chart-note">La línea punteada es tu objetivo {{ periodo() === 'trimestre' ? 'semanal' : 'diario' }} ({{ b.referencia }} min).</p>
+          }
+        }
+      </div>
+
+      <!-- Actividades -->
+      @if (actividades().length) {
+        <div class="card chart-card">
+          <div class="chart-card__head"><h3>¿En qué practicaste?</h3></div>
+          <app-grafico tipo="barrasH" [etiquetas]="actividadNombres()" [valores]="actividadMinutos()"
+            sufijo=" min" [alto]="44 + actividades().length * 34" descripcion="Minutos por rutina o pieza"></app-grafico>
+        </div>
+      }
+
+      <!-- Evolución del tempo -->
+      <div class="card chart-card">
+        <div class="chart-card__head"><h3>Evolución del tempo</h3></div>
+        @if (tempos().length === 0) {
+          <p class="empty">
+            Cuando practiques un bloque o una pieza con el metrónomo en dos o más sesiones, vas a ver acá cómo sube tu tempo.
+          </p>
+        } @else {
+          <div class="chip-grid tempo-chips" role="radiogroup" aria-label="Elegir ejercicio">
+            @for (t of tempos().slice(0, 8); track t.titulo) {
+              <button type="button" class="chip" role="radio" [class.is-on]="t.titulo === tempoElegido()?.titulo"
+                [attr.aria-checked]="t.titulo === tempoElegido()?.titulo" (click)="bloqueTempo.set(t.titulo)">{{ t.titulo }}</button>
+            }
+          </div>
+          @let tg = tempoGrafico();
+          @if (tg) {
+            <p class="tempo-sum">
+              De <strong>{{ tg.primero }}</strong> a <strong>{{ tg.ultimo }} BPM</strong>
+              @if (tg.ultimo > tg.primero) {&nbsp;<span class="up">(+{{ tg.ultimo - tg.primero }})</span> }
+              · máximo {{ tg.max }}
+            </p>
+            <app-grafico tipo="linea" [etiquetas]="tg.etiquetas" [valores]="tg.valores" sufijo=" BPM" [alto]="190"
+              [descripcion]="'Tempo de ' + tempoElegido()?.titulo + ': de ' + tg.primero + ' a ' + tg.ultimo + ' BPM'"></app-grafico>
+          }
+        }
+      </div>
+
+      <!-- Mapa de calor -->
+      @let m = mapa();
+      <div class="card chart-card">
+        <div class="chart-card__head"><h3>Constancia</h3><span class="muted">últimas {{ semanasMapa }} semanas</span></div>
+        <div class="heat-wrap">
+          <div class="heat" [style.--semanas]="semanasMapa">
+            <span class="heat__corner"></span>
+            @for (mes of m.meses; track mes.col) {
+              <span class="heat__month" [style.grid-column]="mes.col + 1">{{ mes.nombre }}</span>
+            }
+            @for (d of diasSemana; track $index) {
+              <span class="heat__day" [style.grid-row]="$index + 2">{{ $index % 2 === 0 ? d : '' }}</span>
+            }
+            @for (cel of m.celdas; track cel.clave) {
+              <span class="heat__cell" [attr.data-n]="cel.nivel" [class.is-future]="cel.futuro"
+                [style.grid-column]="cel.col" [style.grid-row]="cel.fila"
+                [appTip]="cel.texto" [attr.aria-label]="cel.texto"></span>
+            }
+          </div>
+        </div>
+        <div class="heat-legend" aria-hidden="true">
+          Menos <i data-n="0"></i><i data-n="1"></i><i data-n="2"></i><i data-n="3"></i><i data-n="4"></i> Más
+        </div>
+      </div>
+
+      <!-- Repertorio -->
+      @let rep = repertorio();
+      @if (rep.total) {
+        <div class="card chart-card">
+          <div class="chart-card__head"><h3>Repertorio</h3><span class="muted">{{ rep.total }} piezas</span></div>
+          <div class="states">
+            @for (e of rep.estados; track e.id) {
+              <div class="state">
+                <ion-icon [name]="e.icon" [color]="e.color" aria-hidden="true"></ion-icon>
+                <strong>{{ e.n }}</strong>
+                <span>{{ e.nombre }}</span>
+              </div>
+            }
+          </div>
+          @if (rep.enProgreso.length) {
+            <p class="sub">Camino al tempo objetivo</p>
+            @for (x of rep.enProgreso; track x.titulo) {
+              <div class="goal">
+                <span class="goal__name">{{ x.titulo }}</span>
+                <span class="goal__bar"><i [style.width.%]="x.f * 100"></i></span>
+                <span class="goal__val">{{ x.actual }}/{{ x.objetivo }}</span>
+              </div>
+            }
+          }
+        </div>
+      }
+
+      @if (todasVacias()) {
+        <p class="empty center">Todavía no hay sesiones guardadas. Terminá una práctica desde la pestaña Práctica y guardala para ver tus estadísticas.</p>
+      }
+    }
   </div>
 </ion-content>

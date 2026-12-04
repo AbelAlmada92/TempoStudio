@@ -5,6 +5,7 @@ import { AvisosService } from './avisos.service';
 import { MetronomoService } from './audio/metronomo.service';
 import { PomodoroService } from './pomodoro.service';
 import { SesionesService } from './sesiones.service';
+import { PiezasService } from './biblioteca/piezas.service';
 
 export interface BloqueActivo {
   titulo: string;
@@ -23,6 +24,8 @@ export interface EstadoSesion {
   inicio: number;
   rutinaId: string | null;
   rutinaNombre: string;
+  /** Pieza de la biblioteca que se está practicando (fase 4) */
+  piezaId?: string | null;
   bloques: BloqueActivo[];
   actual: number;
   /** Momento en que arrancó el tramo actual; null = en pausa */
@@ -47,6 +50,7 @@ export class SesionEnCursoService {
   private metronomo = inject(MetronomoService);
   private pomodoro = inject(PomodoroService);
   private avisos = inject(AvisosService);
+  private piezas = inject(PiezasService);
   private readonly storageKey = 'ts-sesion-en-curso';
 
   readonly estado = signal<EstadoSesion | null>(this.restaurar());
@@ -102,7 +106,7 @@ export class SesionEnCursoService {
   // ---------- Ciclo de vida ----------
 
   /** Empieza una sesión a partir de una rutina, o práctica libre si `rutina` es null. */
-  iniciar(rutina: Rutina | null, usarPomodoro: boolean) {
+  iniciar(rutina: Rutina | null, usarPomodoro: boolean, piezaId: string | null = null) {
     const bloques: BloqueActivo[] = (rutina?.bloques.length ? rutina.bloques : [null]).map(b => ({
       titulo: b?.titulo ?? 'Práctica libre',
       minutos: b?.minutos ?? 0,
@@ -118,6 +122,7 @@ export class SesionEnCursoService {
       inicio: ahora,
       rutinaId: rutina?.id ?? null,
       rutinaNombre: rutina?.nombre ?? 'Práctica libre',
+      piezaId,
       bloques,
       actual: 0,
       corriendoDesde: ahora,
@@ -153,6 +158,16 @@ export class SesionEnCursoService {
       if (this.pomodoro.esDescanso()) this.pomodoro.saltar();
       this.pomodoro.iniciar();
     }
+    this.guardarLocal();
+  }
+
+  /** Activa el pomodoro en una sesión que empezó sin él. */
+  activarPomodoro() {
+    const e = this.estado();
+    if (!e || e.terminada || e.usarPomodoro) return;
+    this.estado.update(s => s && { ...s, usarPomodoro: true });
+    this.pomodoro.reiniciar();
+    if (e.corriendoDesde != null) this.pomodoro.iniciar();
     this.guardarLocal();
   }
 
@@ -197,6 +212,7 @@ export class SesionEnCursoService {
       segundos: Math.round(e.bloques.reduce((t, b) => t + b.ms, 0) / 1000),
       rutinaId: e.rutinaId,
       rutinaNombre: e.rutinaNombre,
+      piezaId: e.piezaId ?? null,
       bloques: e.bloques.map(b => ({
         titulo: b.titulo,
         minutosPlan: b.minutos,
@@ -213,6 +229,10 @@ export class SesionEnCursoService {
     const s = this.resumen(notas);
     if (!s) return;
     await this.sesiones.guardar(s);
+    if (s.piezaId) {
+      const bpm = [...s.bloques].reverse().find(b => b.bpm)?.bpm ?? null;
+      await this.piezas.registrarPractica(s.piezaId, s.segundos, bpm).catch(e => console.warn(e));
+    }
     this.limpiar();
   }
 

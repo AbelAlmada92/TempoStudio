@@ -11,6 +11,7 @@ import {
 } from '@angular/fire/auth';
 import { Observable } from 'rxjs';
 import { PerfilService } from './perfil.service';
+import { BienvenidaService } from './bienvenida.service';
 import { environment } from '../../environments/environment';
 
 /** true si environment.ts ya tiene la configuración real de Firebase. */
@@ -52,6 +53,7 @@ export function mensajeErrorAuth(error: unknown): string {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private bienvenida = inject(BienvenidaService);
   private auth = inject(Auth);
   private injector = inject(EnvironmentInjector);
   private perfiles = inject(PerfilService);
@@ -82,6 +84,7 @@ export class AuthService {
   async logout() {
     await this.run(() => signOut(this.auth));
     this.perfiles.limpiar();
+    this.bienvenida.reiniciar();
   }
 
   /** Evita los warnings de AngularFire por llamar a Firebase fuera del contexto de inyección. */

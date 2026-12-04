@@ -1,0 +1,345 @@
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0 12px;
+
+  strong {
+    font-size: 16px;
+  }
+}
+
+/* ---------- Número principal ---------- */
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 20px;
+  margin-bottom: 12px;
+  border-radius: var(--app-radius-lg);
+  background: var(--app-hero-gradient);
+  color: #fff;
+  box-shadow: 0 14px 30px rgba(var(--ion-color-primary-rgb), 0.3);
+
+  &__label {
+    font-size: 13px;
+    opacity: 0.85;
+  }
+
+  &__value {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  &__delta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    opacity: 0.9;
+  }
+
+  &__bar {
+    height: 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.25);
+    overflow: hidden;
+    margin-top: 12px;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: #fff;
+    }
+  }
+
+  &__goal {
+    font-size: 12px;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  background: var(--ion-card-background, var(--ion-background-color));
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  min-width: 0;
+
+  &__icon {
+    font-size: 18px;
+  }
+
+  strong {
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+
+  span:not(.kpi__icon) {
+    font-size: 13px;
+  }
+
+  small {
+    font-size: 11px;
+    color: var(--app-muted);
+  }
+}
+
+/* ---------- Tarjetas de gráfico ---------- */
+.chart-card {
+  &__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+  }
+}
+
+.muted {
+  font-size: 12px;
+  color: var(--app-muted);
+}
+
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ion-color-primary);
+  cursor: pointer;
+}
+
+.chart-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--app-muted);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    text-align: left;
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  th {
+    font-size: 12px;
+    color: var(--app-muted);
+    font-weight: 600;
+  }
+
+  td:last-child,
+  th:last-child {
+    text-align: right;
+  }
+
+  .is-today td {
+    font-weight: 700;
+  }
+}
+
+.empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--app-muted);
+
+  &.center {
+    text-align: center;
+    margin: 18px 8px;
+  }
+}
+
+.tempo-chips {
+  margin-bottom: 10px;
+}
+
+.tempo-sum {
+  margin: 0 0 8px;
+  font-size: 14px;
+
+  .up {
+    color: var(--ion-color-success-shade);
+    font-weight: 700;
+  }
+}
+
+/* ---------- Mapa de calor (una sola escala: el color de acento) ---------- */
+.heat-wrap {
+  overflow-x: auto;
+}
+
+.heat {
+  display: grid;
+  grid-template-columns: 18px repeat(var(--semanas), minmax(12px, 1fr));
+  grid-template-rows: 16px repeat(7, auto);
+  gap: 3px;
+  min-width: calc(18px + var(--semanas) * 15px);
+
+  &__month {
+    grid-row: 1;
+    font-size: 10px;
+    color: var(--app-muted);
+    white-space: nowrap;
+  }
+
+  &__day {
+    grid-column: 1;
+    font-size: 10px;
+    color: var(--app-muted);
+    line-height: 1;
+    align-self: center;
+  }
+
+  &__cell {
+    aspect-ratio: 1;
+    border-radius: 3px;
+
+    &.is-future {
+      visibility: hidden;
+    }
+  }
+}
+
+.heat__cell,
+.heat-legend i {
+  background: var(--app-chip-bg);
+
+  &[data-n='1'] {
+    background: rgba(var(--ion-color-primary-rgb), 0.28);
+  }
+
+  &[data-n='2'] {
+    background: rgba(var(--ion-color-primary-rgb), 0.5);
+  }
+
+  &[data-n='3'] {
+    background: rgba(var(--ion-color-primary-rgb), 0.75);
+  }
+
+  &[data-n='4'] {
+    background: var(--ion-color-primary);
+  }
+}
+
+.heat-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--app-muted);
+
+  i {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+  }
+}
+
+/* ---------- Repertorio ---------- */
+.states {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: var(--app-chip-bg);
+  text-align: center;
+
+  ion-icon {
+    font-size: 20px;
+  }
+
+  strong {
+    font-size: 20px;
+  }
+
+  span {
+    font-size: 11px;
+    color: var(--app-muted);
+  }
+}
+
+.sub {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-muted);
+}
+
+.goal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+  padding: 4px 0;
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__bar {
+    height: 6px;
+    border-radius: 6px;
+    background: var(--app-chip-bg);
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--ion-color-primary);
+    }
+  }
+
+  &__val {
+    font-variant-numeric: tabular-nums;
+    color: var(--app-muted);
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

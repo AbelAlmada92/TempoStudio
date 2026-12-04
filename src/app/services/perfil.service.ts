@@ -74,6 +74,12 @@ export class PerfilService {
     if (this.perfil) this.perfilSubject.next({ ...this.perfil, preferencias });
   }
 
+  /** Guarda (o quita, con null) la foto de perfil. */
+  async guardarFoto(uid: string, foto: string | null) {
+    await this.run(() => setDoc(doc(this.firestore, 'users', uid), { foto }, { merge: true }));
+    if (this.perfil) this.perfilSubject.next({ ...this.perfil, foto });
+  }
+
   limpiar() {
     this.perfilSubject.next(null);
   }

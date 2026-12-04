@@ -9,6 +9,8 @@
       [class]="'beat beat--' + acento"
       [class.is-active]="pulsoActivo($index)"
       [attr.aria-label]="'Pulso ' + ($index + 1) + ', ' + nombresAcento[acento]"
+      [appTip]="'Pulso ' + ($index + 1) + ': ' + nombresAcento[acento] + '. Tocá para cambiar el acento'"
+      tipLado="abajo"
       (click)="m.rotarAcento($index)">
       <span class="beat__bar"></span>
       <span class="beat__num">{{ $index + 1 }}</span>
@@ -23,6 +25,7 @@
     type="button"
     class="round-btn"
     aria-label="Bajar tempo"
+    appTip="Bajar tempo (mantené apretado para bajar rápido)"
     (pointerdown)="empezarRepetir(-1)"
     (pointerup)="pararRepetir()"
     (pointerleave)="pararRepetir()"
@@ -39,6 +42,7 @@
     type="button"
     class="round-btn"
     aria-label="Subir tempo"
+    appTip="Subir tempo (mantené apretado para subir rápido)"
     (pointerdown)="empezarRepetir(1)"
     (pointerup)="pararRepetir()"
     (pointerleave)="pararRepetir()"
@@ -59,9 +63,25 @@
 
 <!-- Transporte -->
 <div class="transport">
-  <button type="button" class="side-btn" (click)="m.tap()" aria-label="Tap tempo: tocá al ritmo para marcar el tempo">
+  @let toques = m.tapCuenta();
+  <button type="button" class="side-btn tap" [class.is-tapping]="toques > 0" (click)="m.tap()"
+    appTip="Tap tempo: tocá al menos {{ tapMinimo }} veces al ritmo de la música"
+    [attr.aria-label]="'Tap tempo: tocá al menos ' + tapMinimo + ' veces al ritmo'">
     <ion-icon name="hand-left-outline" aria-hidden="true"></ion-icon>
-    <span>Tap</span>
+    <span class="tap__dots" aria-hidden="true">
+      @for (i of tapPuntos; track i) {
+        <i [class.is-on]="i < toques"></i>
+      }
+    </span>
+    <span aria-live="polite">
+      @if (toques === 0) {
+        Tap
+      } @else if (toques < tapMinimo) {
+        {{ m.tapBpm() ? '≈' + m.tapBpm() + ' · ' : '' }}{{ tapMinimo - toques }} más
+      } @else {
+        ✓ {{ m.bpm() }}
+      }
+    </span>
   </button>
 
   <button
@@ -69,6 +89,7 @@
     class="play-btn"
     [class.is-playing]="m.sonando()"
     [attr.aria-label]="m.sonando() ? 'Detener' : 'Iniciar'"
+    [appTip]="m.sonando() ? 'Detener (Espacio)' : 'Iniciar (Espacio)'"
     (click)="m.alternar()">
     <ion-icon [name]="m.sonando() ? 'stop' : 'play'" aria-hidden="true"></ion-icon>
   </button>

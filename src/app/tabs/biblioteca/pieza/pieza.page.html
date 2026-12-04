@@ -1,0 +1,210 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/biblioteca" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ p()?.titulo ?? 'Pieza' }}</ion-title>
+    <ion-buttons slot="end">
+      @if (p()) {
+        <span class="save-state" [class.is-error]="guardado() === 'error'" aria-live="polite">
+          @switch (guardado()) {
+            @case ('guardando') { Guardando… }
+            @case ('error') { Sin guardar }
+            @default { <ion-icon name="cloud-done-outline" aria-hidden="true"></ion-icon> Guardado }
+          }
+        </span>
+        <ion-button color="danger" (click)="eliminar()" aria-label="Eliminar pieza" appTip="Eliminar de la biblioteca" tipLado="abajo">
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-button>
+      }
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-wrap">
+    @let pz = p();
+    @if (!pz) {
+      @if (cargando()) {
+        <div class="card"><ion-skeleton-text [animated]="true" style="height: 120px"></ion-skeleton-text></div>
+      } @else {
+        <app-empty-state icon="help-circle-outline" fase="No encontrada" titulo="No encontramos esta pieza"
+          descripcion="Puede que se haya eliminado o que no hayas iniciado sesión." [items]="[]"></app-empty-state>
+        <ion-button expand="block" fill="outline" routerLink="/tabs/biblioteca">Volver a la biblioteca</ion-button>
+      }
+    } @else {
+      <!-- Cabecera -->
+      <div class="head card">
+        <div class="head__art">
+          @if (pz.portada) {
+            <img [src]="pz.portada" alt="Carátula de {{ pz.titulo }}" />
+          } @else {
+            <ion-icon name="musical-notes-outline" aria-hidden="true"></ion-icon>
+          }
+          @if (pz.preview) {
+            <button type="button" class="head__play" (click)="escuchar()"
+              [attr.aria-label]="sonando() ? 'Pausar fragmento' : 'Escuchar fragmento'"
+              [appTip]="sonando() ? 'Pausar' : 'Escuchar un fragmento de 30 s'">
+              <ion-icon [name]="sonando() ? 'pause' : 'play'" aria-hidden="true"></ion-icon>
+            </button>
+          }
+        </div>
+        <div class="head__fields">
+          <ion-input class="head__title" aria-label="Título" [value]="pz.titulo" (ionInput)="texto('titulo', $event)"
+            [maxlength]="120"></ion-input>
+          <ion-input class="head__artist" aria-label="Autor o artista" placeholder="Autor o artista" [value]="pz.artista"
+            (ionInput)="texto('artista', $event)" [maxlength]="120"></ion-input>
+          <p class="head__meta">
+            @if (pz.album) { {{ pz.album }} }
+            @if (pz.anio) { · {{ pz.anio }} }
+            @if (pz.genero) { · {{ pz.genero }} }
+            @if (pz.duracionSeg) { · {{ reloj(pz.duracionSeg) }} }
+          </p>
+          @if (pz.itunesUrl) {
+            <a class="head__link" [href]="pz.itunesUrl" target="_blank" rel="noopener">Ver en Apple Music</a>
+          }
+        </div>
+      </div>
+
+      <!-- Estado -->
+      <h3 class="section-title">¿En qué etapa está?</h3>
+      <div class="states" role="radiogroup" aria-label="Estado de la pieza">
+        @for (e of estados; track e.id) {
+          <button type="button" class="state" role="radio" [class.is-on]="pz.estado === e.id"
+            [attr.aria-checked]="pz.estado === e.id" [style.--c]="'var(--ion-color-' + e.color + ')'" (click)="setEstado(e.id)">
+            <ion-icon [name]="e.icon" aria-hidden="true"></ion-icon>
+            {{ e.nombre }}
+          </button>
+        }
+      </div>
+
+      <ion-segment class="types" [value]="pz.tipo" (ionChange)="setTipo($event)" aria-label="Tipo">
+        @for (t of tipos; track t.id) {
+          <ion-segment-button [value]="t.id"><ion-label>{{ t.nombre }}</ion-label></ion-segment-button>
+        }
+      </ion-segment>
+
+      <!-- Tempo -->
+      <h3 class="section-title">Tempo</h3>
+      <div class="card tempo">
+        <div class="tempo__row">
+          <div class="tempo__box">
+            <span class="tempo__label">Hoy lo toco a</span>
+            <div class="stepper">
+              <button type="button" (click)="sumarBpm('bpmActual', -5)" aria-label="Bajar 5 BPM actual" appTip="−5 BPM">−</button>
+              <strong>{{ pz.bpmActual ?? '—' }}</strong>
+              <button type="button" (click)="sumarBpm('bpmActual', 5)" aria-label="Subir 5 BPM actual" appTip="+5 BPM">+</button>
+            </div>
+          </div>
+          <div class="tempo__box">
+            <span class="tempo__label">Objetivo</span>
+            <div class="stepper">
+              <button type="button" (click)="sumarBpm('bpmObjetivo', -5)" aria-label="Bajar 5 BPM objetivo" appTip="−5 BPM">−</button>
+              <strong>{{ pz.bpmObjetivo ?? '—' }}</strong>
+              <button type="button" (click)="sumarBpm('bpmObjetivo', 5)" aria-label="Subir 5 BPM objetivo" appTip="+5 BPM">+</button>
+            </div>
+          </div>
+        </div>
+        @let av = avance();
+        @if (av !== null) {
+          <div class="tempo__bar" role="progressbar" aria-label="Avance hacia el tempo objetivo" aria-valuemin="0"
+            aria-valuemax="100" [attr.aria-valuenow]="av * 100 | number: '1.0-0'">
+            <span [style.width.%]="av * 100"></span>
+          </div>
+          <p class="tempo__hint">{{ av * 100 | number: '1.0-0' }}% del tempo objetivo</p>
+        }
+        <ion-input class="tempo__key" label="Tonalidad" labelPlacement="stacked" placeholder="Ej.: Mi menor" [value]="pz.tonalidad ?? ''"
+          (ionInput)="texto('tonalidad', $event)" [maxlength]="30"></ion-input>
+
+        <div class="tempo__actions">
+          <ion-button class="btn-primary" (click)="empezarSesion()" appTip="Cronometrá la práctica de esta pieza; se suma a su historial">
+            <ion-icon slot="start" name="play" aria-hidden="true"></ion-icon>Practicar
+          </ion-button>
+          <ion-button fill="outline" (click)="practicarConMetronomo()" appTip="Abrir el metrónomo con este tempo">
+            <ion-icon slot="start" name="pulse-outline" aria-hidden="true"></ion-icon>Metrónomo
+          </ion-button>
+        </div>
+        @if (pz.segundosPracticados || pz.ultimaPractica) {
+          <p class="tempo__stats">
+            Practicada {{ duracion((pz.segundosPracticados ?? 0) / 60) }}
+            @if (pz.ultimaPractica) { · última vez {{ pz.ultimaPractica | date: 'd/M HH:mm' }} }
+          </p>
+        }
+      </div>
+
+      <!-- Enlaces -->
+      <div class="section-head">
+        <h3 class="section-title">Enlaces de referencia</h3>
+        <ion-button size="small" fill="clear" (click)="agregarEnlace()" appTip="Pegar un enlace de video, audio o partitura">
+          <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>Agregar
+        </ion-button>
+      </div>
+      @if (pz.enlaces.length) {
+        <ion-list class="app-list" lines="full">
+          @for (e of pz.enlaces; track e.id) {
+            <ion-item button [detail]="false" (click)="abrirUrl(e.url)">
+              <ion-icon slot="start" [name]="iconoEnlace(e)" aria-hidden="true"></ion-icon>
+              <ion-label>
+                <h3>{{ e.titulo }}</h3>
+                <p>{{ dominio(e.url) }}</p>
+              </ion-label>
+              <ion-button slot="end" fill="clear" color="medium" (click)="$event.stopPropagation(); quitarEnlace(e)"
+                aria-label="Quitar enlace" appTip="Quitar enlace">
+                <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+              </ion-button>
+            </ion-item>
+          }
+        </ion-list>
+      } @else {
+        <p class="muted-text">Todavía no guardaste enlaces. Buscá referencias en:</p>
+      }
+      <div class="chip-grid lookups">
+        @for (b of busquedas(); track b.nombre) {
+          <button type="button" class="chip" (click)="abrirUrl(b.url)" [appTip]="'Buscar esta pieza en ' + b.nombre">
+            <ion-icon [name]="b.icon" aria-hidden="true"></ion-icon>{{ b.nombre }}
+          </button>
+        }
+      </div>
+
+      <!-- PDFs -->
+      <div class="section-head">
+        <h3 class="section-title">Partituras y PDFs</h3>
+        <ion-button size="small" fill="clear" (click)="elegirPdf(pdfInput)" appTip="Adjuntar una partitura o apunte en PDF">
+          <ion-icon slot="start" name="attach" aria-hidden="true"></ion-icon>Adjuntar
+        </ion-button>
+        <input #pdfInput type="file" accept="application/pdf,.pdf" hidden (change)="adjuntarPdf($event)" />
+      </div>
+      @if (pz.pdfs.length) {
+        <ion-list class="app-list" lines="full">
+          @for (f of pz.pdfs; track f.id) {
+            <ion-item button [detail]="false" (click)="abrirPdf(f)">
+              <ion-icon slot="start" name="document-text-outline" color="danger" aria-hidden="true"></ion-icon>
+              <ion-label>
+                <h3>{{ f.nombre }}</h3>
+                <p>
+                  {{ tamano(f.bytes) }}
+                  @if (pdfDisponible()[f.id] === false) { · <span class="warn">no está en este dispositivo</span> }
+                </p>
+              </ion-label>
+              <ion-button slot="end" fill="clear" color="medium" (click)="$event.stopPropagation(); quitarPdf(f)"
+                aria-label="Quitar PDF" appTip="Quitar PDF">
+                <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+              </ion-button>
+            </ion-item>
+          }
+        </ion-list>
+      }
+      <p class="muted-text small">
+        <ion-icon name="phone-portrait-outline" aria-hidden="true"></ion-icon>
+        Los PDFs se guardan en este dispositivo (hasta {{ pdfMaxMb }} MB cada uno).
+      </p>
+
+      <!-- Notas -->
+      <h3 class="section-title">Notas</h3>
+      <div class="card">
+        <ion-textarea aria-label="Notas de la pieza" placeholder="Digitación, partes difíciles, estructura, qué repasar…"
+          [autoGrow]="true" rows="4" [value]="pz.notas" (ionInput)="texto('notas', $event)"></ion-textarea>
+      </div>
+    }
+  </div>
+</ion-content>

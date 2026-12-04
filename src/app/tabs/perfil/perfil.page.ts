@@ -1,10 +1,12 @@
 import { Component, inject } from '@angular/core';
+import { Location } from '@angular/common';
 import { Router } from '@angular/router';
-import { AlertController } from '@ionic/angular';
+import { ActionSheetController, AlertController } from '@ionic/angular';
 import { AuthService } from '../../services/auth.service';
 import { PerfilService } from '../../services/perfil.service';
 import { ThemeService } from '../../services/theme.service';
 import { NotificationService } from '../../services/notification.service';
+import { FotoPerfilService, FuenteFoto } from '../../services/foto-perfil.service';
 import { ModoTema, PerfilUsuario } from '../../models/perfil.model';
 import { ACENTOS, ESTILOS, INSTRUMENTOS, NIVELES, nombreDe } from '../../data/catalogos';
 
@@ -21,6 +23,11 @@ export class PerfilPage {
   private notify = inject(NotificationService);
   readonly perfiles = inject(PerfilService);
   readonly theme = inject(ThemeService);
+  private sheets = inject(ActionSheetController);
+  private fotos = inject(FotoPerfilService);
+  private location = inject(Location);
+
+  subiendoFoto = false;
 
   readonly acentos = ACENTOS;
   readonly modos: { id: ModoTema; nombre: string; icon: string }[] = [
@@ -29,8 +36,44 @@ export class PerfilPage {
     { id: 'oscuro', nombre: 'Oscuro', icon: 'moon-outline' },
   ];
 
+  /** Vuelve a la pestaña de la que vino; si se abrió directo, al metrónomo. */
+  volver() {
+    const navegoAntes = (history.state?.navigationId ?? 1) > 1;
+    if (navegoAntes) this.location.back();
+    else this.router.navigateByUrl('/tabs/metronomo', { replaceUrl: true });
+  }
+
   iniciales(p: PerfilUsuario): string {
     return ((p.nombre?.[0] ?? '') + (p.apellido?.[0] ?? '')).toUpperCase() || '?';
+  }
+
+  /** Menú para sacar, elegir o quitar la foto de perfil. */
+  async cambiarFoto(p: PerfilUsuario) {
+    if (this.subiendoFoto) return;
+    const buttons: { text: string; icon: string; role?: string; data?: string }[] = [
+      { text: 'Sacar una foto', icon: 'camera-outline', data: 'camara' },
+      { text: 'Elegir de la galería', icon: 'image-outline', data: 'galeria' },
+    ];
+    if (p.foto) buttons.push({ text: 'Quitar foto', icon: 'trash-outline', role: 'destructive', data: 'quitar' });
+    buttons.push({ text: 'Cancelar', icon: 'close', role: 'cancel' });
+
+    const sheet = await this.sheets.create({ header: 'Foto de perfil', buttons });
+    await sheet.present();
+    const { data } = await sheet.onDidDismiss<string>();
+    if (!data) return;
+
+    try {
+      const foto = data === 'quitar' ? null : await this.fotos.obtener(data as FuenteFoto);
+      if (foto === null && data !== 'quitar') return;
+      this.subiendoFoto = true;
+      await this.perfiles.guardarFoto(p.uid, foto);
+      this.notify.ok(foto ? '¡Foto actualizada!' : 'Foto quitada.');
+    } catch (e) {
+      console.error(e);
+      this.notify.error('No se pudo guardar la foto. Probá de nuevo.');
+    } finally {
+      this.subiendoFoto = false;
+    }
   }
 
   instrumento(id: string) {

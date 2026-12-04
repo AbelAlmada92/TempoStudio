@@ -1,17 +1,100 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-title>Biblioteca</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="agregarManual()" appTip="Agregar a mano una obra, canción o ejercicio" tipLado="abajo">
+        <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
+        Nueva
+      </ion-button>
+      <app-avatar-perfil></app-avatar-perfil>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="page-wrap">
-    <app-empty-state
-      icon="library-outline"
-      fase="Fase 4"
-      titulo="Biblioteca"
-      descripcion="Tus canciones de referencia y módulos de práctica con links y partituras en PDF."
-      [items]="proximamente">
-    </app-empty-state>
+    <!-- Buscar en internet -->
+    <button type="button" class="search-hero" (click)="buscar()">
+      <ion-icon name="search" aria-hidden="true"></ion-icon>
+      <span>
+        <strong>Buscar canciones en internet</strong>
+        <span>Título, artista y un fragmento para escuchar. Sumalas a tu biblioteca.</span>
+      </span>
+      <ion-icon name="chevron-forward" class="search-hero__go" aria-hidden="true"></ion-icon>
+    </button>
+
+    @if (cargando()) {
+      <div class="card"><ion-skeleton-text [animated]="true" style="height: 56px"></ion-skeleton-text></div>
+      <div class="card"><ion-skeleton-text [animated]="true" style="height: 56px"></ion-skeleton-text></div>
+    } @else if (todas().length === 0) {
+      <app-empty-state
+        icon="library-outline"
+        fase="Tu repertorio"
+        titulo="Tu biblioteca está vacía"
+        descripcion="Guardá las canciones y obras que estás estudiando, con sus enlaces de referencia, partituras en PDF y el tempo que querés alcanzar."
+        [items]="['Buscá una canción en internet', 'O cargá una obra o ejercicio a mano', 'Practicala con el metrónomo y registrá tu avance']">
+      </app-empty-state>
+      <div class="empty-actions">
+        <ion-button expand="block" class="btn-primary" (click)="buscar()">
+          <ion-icon slot="start" name="search" aria-hidden="true"></ion-icon>Buscar una canción
+        </ion-button>
+        <ion-button expand="block" fill="outline" (click)="agregarManual()">Cargar a mano</ion-button>
+      </div>
+    } @else {
+      <ion-searchbar class="filter-search" placeholder="Filtrar mi biblioteca" [debounce]="150" (ionInput)="setTexto($event)"
+        aria-label="Filtrar mi biblioteca"></ion-searchbar>
+
+      <div class="filters" role="tablist" aria-label="Filtrar por estado">
+        <button type="button" class="chip" role="tab" [class.is-on]="filtro() === 'todas'"
+          [attr.aria-selected]="filtro() === 'todas'" (click)="setFiltro('todas')">
+          Todas <span class="count">{{ cuenta()['todas'] }}</span>
+        </button>
+        @for (e of estados; track e.id) {
+          <button type="button" class="chip" role="tab" [class.is-on]="filtro() === e.id"
+            [attr.aria-selected]="filtro() === e.id" (click)="setFiltro(e.id)">
+            {{ e.nombre }} <span class="count">{{ cuenta()[e.id] ?? 0 }}</span>
+          </button>
+        }
+      </div>
+
+      @if (visibles().length === 0) {
+        <div class="card nothing">No hay piezas que coincidan.</div>
+      }
+
+      <div class="pieces">
+        @for (p of visibles(); track p.id) {
+          @let est = estado(p.estado);
+          @let av = avance(p);
+          <button type="button" class="piece card" (click)="abrir(p)">
+            <span class="piece__art">
+              @if (p.portada) {
+                <img [src]="p.portada" alt="" loading="lazy" />
+              } @else {
+                <ion-icon [name]="iconoTipo(p)" aria-hidden="true"></ion-icon>
+              }
+            </span>
+            <span class="piece__info">
+              <strong>{{ p.titulo }}</strong>
+              <span class="piece__artist">{{ p.artista || 'Sin autor' }}</span>
+              <span class="piece__meta">
+                <ion-badge [color]="est.color">{{ est.nombre }}</ion-badge>
+                @if (p.enlaces.length) {
+                  <span appTip="Enlaces guardados"><ion-icon name="link-outline" aria-hidden="true"></ion-icon>{{ p.enlaces.length }}</span>
+                }
+                @if (p.pdfs.length) {
+                  <span appTip="PDFs adjuntos"><ion-icon name="document-outline" aria-hidden="true"></ion-icon>{{ p.pdfs.length }}</span>
+                }
+              </span>
+              @if (av !== null) {
+                <span class="piece__tempo" [attr.aria-label]="'Tempo ' + (p.bpmActual ?? 0) + ' de ' + p.bpmObjetivo + ' BPM'">
+                  <span class="piece__bar"><i [style.width.%]="av * 100"></i></span>
+                  {{ p.bpmActual ?? 0 }}/{{ p.bpmObjetivo }} BPM
+                </span>
+              }
+            </span>
+          </button>
+        }
+      </div>
+    }
   </div>
 </ion-content>

@@ -24,4 +24,6 @@ export interface PerfilUsuario extends DatosPerfil {
   email: string;
   perfilCompleto: boolean;
   preferencias?: PreferenciasTema;
+  /** Foto de perfil como data URL JPEG (320x320) */
+  foto?: string | null;
 }

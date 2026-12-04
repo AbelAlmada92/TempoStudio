@@ -270,3 +270,45 @@
   font-size: 14px;
   margin-top: 0;
 }
+
+/* ---------- Pomodoro ---------- */
+.tomato {
+  font-size: 18px;
+  margin-right: 6px;
+}
+
+.pomo-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 14px;
+  transition: border-color 0.2s, background 0.2s;
+
+  &.is-on {
+    border-color: rgba(var(--ion-color-danger-rgb), 0.45);
+    background: rgba(var(--ion-color-danger-rgb), 0.06);
+  }
+
+  &__icon {
+    font-size: 30px;
+    line-height: 1;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    span {
+      font-size: 13px;
+      color: var(--app-muted);
+    }
+  }
+
+  &__cfg {
+    grid-column: 2 / 4;
+    justify-self: start;
+    margin: 0 0 -6px -10px;
+  }
+}

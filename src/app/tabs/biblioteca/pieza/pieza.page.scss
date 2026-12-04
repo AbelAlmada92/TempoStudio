@@ -1,0 +1,256 @@
+.save-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--app-muted);
+  margin-right: 4px;
+
+  &.is-error {
+    color: var(--ion-color-danger);
+  }
+}
+
+/* ---------- Cabecera ---------- */
+.head {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+
+  &__art {
+    position: relative;
+    width: 108px;
+    height: 108px;
+    border-radius: 16px;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: var(--app-chip-bg);
+    color: var(--ion-color-primary);
+    font-size: 40px;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__play {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    background: var(--ion-color-primary);
+    color: var(--ion-color-primary-contrast);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+  }
+
+  &__fields {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    font-size: 19px;
+    font-weight: 800;
+    --padding-top: 0;
+    --padding-bottom: 2px;
+    min-height: 0;
+  }
+
+  &__artist {
+    font-size: 15px;
+    color: var(--app-muted);
+    --padding-top: 0;
+    --padding-bottom: 4px;
+    min-height: 0;
+  }
+
+  &__meta {
+    margin: 2px 0 6px;
+    font-size: 12px;
+    color: var(--app-muted);
+  }
+
+  &__link {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ion-color-primary);
+    text-decoration: none;
+  }
+}
+
+/* ---------- Estado / tipo ---------- */
+.states {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border: 1.5px solid var(--app-border);
+  border-radius: 14px;
+  background: var(--ion-card-background, transparent);
+  color: var(--app-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  ion-icon {
+    font-size: 22px;
+  }
+
+  &.is-on {
+    border-color: var(--c);
+    color: var(--c);
+    background: color-mix(in srgb, var(--c) 12%, transparent);
+  }
+}
+
+.types {
+  margin-top: 12px;
+}
+
+/* ---------- Tempo ---------- */
+.tempo {
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  &__box {
+    background: var(--app-chip-bg);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+
+  &__label {
+    font-size: 12px;
+    color: var(--app-muted);
+  }
+
+  &__bar {
+    height: 8px;
+    border-radius: 8px;
+    background: var(--app-chip-bg);
+    overflow: hidden;
+    margin-top: 14px;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--app-hero-gradient);
+      transition: width 0.25s;
+    }
+  }
+
+  &__hint,
+  &__stats {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--app-muted);
+  }
+
+  &__key {
+    margin-top: 8px;
+  }
+
+  &__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+
+    ion-button {
+      margin: 0;
+    }
+  }
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+
+  strong {
+    font-size: 26px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ion-card-background, var(--ion-background-color));
+    color: var(--ion-text-color);
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+/* ---------- Enlaces / PDFs ---------- */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  ion-button {
+    margin-top: 14px;
+  }
+}
+
+.muted-text {
+  color: var(--app-muted);
+  font-size: 14px;
+  margin: 0 0 10px;
+
+  &.small {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+}
+
+.lookups {
+  margin: 10px 0 4px;
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.warn {
+  color: var(--ion-color-warning-shade);
+}
+
+@media (max-width: 380px) {
+  .states {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

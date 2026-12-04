@@ -6,6 +6,7 @@ import {
   NivelAcento,
   Sonido,
   Subdivision,
+  TAP_MINIMO,
 } from '../../../../services/audio/metronomo.service';
 
 @Component({
@@ -18,6 +19,8 @@ export class MetronomoPanelComponent {
   readonly m = inject(MetronomoService);
   readonly bpmMin = BPM_MIN;
   readonly bpmMax = BPM_MAX;
+  readonly tapMinimo = TAP_MINIMO;
+  readonly tapPuntos = Array.from({ length: TAP_MINIMO }, (_, i) => i);
 
   readonly pulsosOpciones = Array.from({ length: 12 }, (_, i) => i + 1);
   readonly subdivisiones: { id: Subdivision; nombre: string; simbolo: string }[] = [

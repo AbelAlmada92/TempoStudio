@@ -102,7 +102,7 @@
       @for (c of cuerdas(); track $index) {
         <button type="button" class="string" [class.is-active]="cuerdaActiva(c)"
                 [class.is-ok]="cuerdaActiva(c) && estado() === 'afinado'"
-                [attr.aria-label]="'Escuchar ' + c.etiqueta + c.octava" (click)="escuchar(c)">
+                [attr.aria-label]="'Escuchar ' + c.etiqueta + c.octava" [appTip]="'Tocar ' + c.etiqueta + c.octava + ' de referencia'" (click)="escuchar(c)">
           <span class="string__note">{{ c.etiqueta }}</span>
           <span class="string__oct">{{ c.octava }}</span>
         </button>

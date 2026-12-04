@@ -224,6 +224,14 @@ ion-toast.app-toast {
     color: var(--ion-color-warning-shade);
     flex-shrink: 0;
   }
+
+  &--error {
+    background: rgba(var(--ion-color-danger-rgb), 0.12);
+
+    ion-icon {
+      color: var(--ion-color-danger);
+    }
+  }
 }
 
 /* ============================================================
@@ -305,4 +313,33 @@ ion-toast.app-toast {
   color: var(--ion-color-primary);
   cursor: pointer;
   margin-top: -6px;
+}
+
+/* ---------- Etiquetas de ayuda (directiva appTip) ---------- */
+.app-tip {
+  position: fixed;
+  z-index: 99999;
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: var(--ion-text-color, #111);
+  color: var(--ion-background-color, #fff);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+
+  &.is-down {
+    transform: translateY(-4px);
+  }
+
+  &.is-visible {
+    opacity: 1;
+    transform: none;
+  }
 }

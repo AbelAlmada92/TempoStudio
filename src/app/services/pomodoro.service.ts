@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { ConfigPomodoro, FasePomodoro } from '../models/practica.model';
 import { AvisosService } from './avisos.service';
+import { AudioContextService } from './audio/audio-context.service';
 
 const ID_NOTIFICACION = 7001;
 
@@ -19,6 +20,7 @@ export const NOMBRE_FASE: Record<FasePomodoro, string> = {
 @Injectable({ providedIn: 'root' })
 export class PomodoroService {
   private avisos = inject(AvisosService);
+  private audio = inject(AudioContextService);
   private readonly storageKey = 'ts-pomodoro';
 
   readonly config = signal<ConfigPomodoro>(this.leerConfig());
@@ -30,6 +32,11 @@ export class PomodoroService {
 
   /** Emite cada vez que termina una fase (la fase que terminó). */
   readonly finDeFase = new Subject<FasePomodoro>();
+  /** Emite cuando una fase termina por tiempo (no al saltarla): dispara la alarma visible. */
+  readonly alarma = new Subject<{ termino: FasePomodoro; siguiente: FasePomodoro; autoIniciada: boolean }>();
+  /** Emite cuando falta 1 minuto para terminar la fase (si `avisoPrevio`). */
+  readonly previo = new Subject<FasePomodoro>();
+  private avisoPrevioDado = false;
 
   private finEn: number | null = null;
   private restanteMs = this.duracionMs('trabajo');
@@ -49,6 +56,10 @@ export class PomodoroService {
 
   iniciar() {
     if (this.corriendo()) return;
+    // Señal de comienzo solo si la fase arranca desde cero (no al reanudar una pausa).
+    if (this.config().sonidoInicio && this.restanteMs >= this.duracionMs(this.fase()) - 500) {
+      this.audio.inicio(this.fase() === 'trabajo', this.config().volumenAlarma).catch(() => undefined);
+    }
     this.finEn = Date.now() + this.restanteMs;
     this.corriendo.set(true);
     this.timer = setInterval(() => this.tick(), 250);
@@ -101,7 +112,26 @@ export class PomodoroService {
 
   private tick() {
     this.ahora.set(Date.now());
-    if (this.finEn !== null && Date.now() >= this.finEn) this.terminarFase(true);
+    if (this.finEn === null) return;
+    const restante = this.finEn - Date.now();
+    if (restante <= 0) {
+      this.terminarFase(true);
+    } else if (
+      this.config().avisoPrevio &&
+      !this.avisoPrevioDado &&
+      restante <= 60_000 &&
+      this.duracionMs(this.fase()) > 120_000
+    ) {
+      this.avisoPrevioDado = true;
+      this.audio.pip(this.config().volumenAlarma).catch(() => undefined);
+      this.previo.next(this.fase());
+    }
+  }
+
+  /** Suena la alarma configurada (también se usa para probarla desde los ajustes). */
+  async sonarAlarma(final: boolean, tipo = this.config().alarma): Promise<number> {
+    if (tipo === 'ninguno') return 0;
+    return this.audio.alarma(tipo, this.config().volumenAlarma, final);
   }
 
   private terminarFase(conAviso: boolean) {
@@ -116,14 +146,20 @@ export class PomodoroService {
       siguiente = n % Math.max(1, this.config().cadaLargo) === 0 ? 'largo' : 'corto';
     }
     this.irAFase(siguiente);
-    if (conAviso) this.avisos.sonar(termino === 'trabajo' ? 2 : 3);
+    if (conAviso) {
+      this.sonarAlarma(termino === 'trabajo').catch(() => undefined);
+      this.avisos.vibrar();
+    }
     this.finDeFase.next(termino);
 
     // El descanso puede arrancar solo; la vuelta a practicar la decide el usuario.
-    if (seguia && siguiente !== 'trabajo' && this.config().autoDescanso) this.iniciar();
+    const auto = seguia && siguiente !== 'trabajo' && this.config().autoDescanso;
+    if (auto) this.iniciar();
+    if (conAviso) this.alarma.next({ termino, siguiente, autoIniciada: auto });
   }
 
   private irAFase(fase: FasePomodoro) {
+    this.avisoPrevioDado = false;
     this.fase.set(fase);
     this.restanteMs = this.duracionMs(fase);
     this.ahora.set(Date.now());
@@ -140,7 +176,18 @@ export class PomodoroService {
   }
 
   private leerConfig(): ConfigPomodoro {
-    const base: ConfigPomodoro = { trabajo: 25, descansoCorto: 5, descansoLargo: 15, cadaLargo: 4, autoDescanso: true };
+    const base: ConfigPomodoro = {
+      trabajo: 25,
+      descansoCorto: 5,
+      descansoLargo: 15,
+      cadaLargo: 4,
+      autoDescanso: true,
+      alarma: 'marimba',
+      volumenAlarma: 0.8,
+      insistir: true,
+      sonidoInicio: true,
+      avisoPrevio: false,
+    };
     try {
       const raw = localStorage.getItem(this.storageKey);
       if (raw) return { ...base, ...JSON.parse(raw) };

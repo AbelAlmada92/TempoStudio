@@ -49,6 +49,8 @@ export interface Sesion {
   segundos: number;
   rutinaId: string | null;
   rutinaNombre: string;
+  /** Pieza de la biblioteca practicada (si la sesión se empezó desde una) */
+  piezaId?: string | null;
   bloques: BloqueSesion[];
   pomodoros: number;
   notas: string;
@@ -62,6 +64,18 @@ export interface ConfigPomodoro {
   cadaLargo: number;
   /** Empezar el descanso automáticamente al terminar un pomodoro */
   autoDescanso: boolean;
+  /** Sonido de alarma al terminar cada fase */
+  alarma: SonidoAlarma;
+  /** 0..1 */
+  volumenAlarma: number;
+  /** Repetir la alarma hasta que se confirme el aviso (máx. 1 minuto) */
+  insistir: boolean;
+  /** Sonido corto al empezar cada fase */
+  sonidoInicio: boolean;
+  /** Aviso suave cuando falta 1 minuto */
+  avisoPrevio: boolean;
 }
+
+export type SonidoAlarma = 'campana' | 'digital' | 'gong' | 'marimba' | 'ninguno';
 
 export type FasePomodoro = 'trabajo' | 'corto' | 'largo';

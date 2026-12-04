@@ -25,6 +25,7 @@ export class SesionPage {
   readonly nombreFase = NOMBRE_FASE;
 
   notas = '';
+  configAbierta = false;
   guardando = false;
 
   /** Progreso del bloque actual 0..1 (para el anillo). */

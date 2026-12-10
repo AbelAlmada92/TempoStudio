@@ -1,15 +1,15 @@
 @let c = m.config();
 
 <!-- Pulsos del compás: tocá uno para cambiar su acento -->
-<div class="beats" role="group" aria-label="Pulsos del compás. Tocá un pulso para cambiar su acento.">
+<div class="beats" role="group" [attr.aria-label]="'Pulsos del compás. Tocá un pulso para cambiar su acento.' | t">
   @for (acento of c.acentos; track $index) {
     <button
       type="button"
       class="beat"
       [class]="'beat beat--' + acento"
       [class.is-active]="pulsoActivo($index)"
-      [attr.aria-label]="'Pulso ' + ($index + 1) + ', ' + nombresAcento[acento]"
-      [appTip]="'Pulso ' + ($index + 1) + ': ' + nombresAcento[acento] + '. Tocá para cambiar el acento'"
+      [attr.aria-label]="'Pulso {n}, {acento}' | t: { n: $index + 1, acento: (nombresAcento[acento] | t) }"
+      [appTip]="'Pulso {n}: {acento}. Tocá para cambiar el acento' | t: { n: $index + 1, acento: (nombresAcento[acento] | t) }"
       tipLado="abajo"
       (click)="m.rotarAcento($index)">
       <span class="beat__bar"></span>
@@ -17,15 +17,15 @@
     </button>
   }
 </div>
-<p class="hint">Tocá un pulso para cambiar el acento</p>
+<p class="hint">{{ 'Tocá un pulso para cambiar el acento' | t }}</p>
 
 <!-- Tempo -->
 <div class="tempo">
   <button
     type="button"
     class="round-btn"
-    aria-label="Bajar tempo"
-    appTip="Bajar tempo (mantené apretado para bajar rápido)"
+    [attr.aria-label]="'Bajar tempo' | t"
+    [appTip]="'Bajar tempo (mantené apretado para bajar rápido)' | t"
     (pointerdown)="empezarRepetir(-1)"
     (pointerup)="pararRepetir()"
     (pointerleave)="pararRepetir()"
@@ -41,8 +41,8 @@
   <button
     type="button"
     class="round-btn"
-    aria-label="Subir tempo"
-    appTip="Subir tempo (mantené apretado para subir rápido)"
+    [attr.aria-label]="'Subir tempo' | t"
+    [appTip]="'Subir tempo (mantené apretado para subir rápido)' | t"
     (pointerdown)="empezarRepetir(1)"
     (pointerup)="pararRepetir()"
     (pointerleave)="pararRepetir()"
@@ -53,7 +53,7 @@
 
 <ion-range
   class="tempo-range"
-  aria-label="Tempo en BPM"
+  [attr.aria-label]="'Tempo en BPM' | t"
   [min]="bpmMin"
   [max]="bpmMax"
   [step]="1"
@@ -64,9 +64,9 @@
 <!-- Transporte -->
 <div class="transport">
   @let toques = m.tapCuenta();
-  <button type="button" class="side-btn tap" [class.is-tapping]="toques > 0" (click)="m.tap()"
-    appTip="Tap tempo: tocá al menos {{ tapMinimo }} veces al ritmo de la música"
-    [attr.aria-label]="'Tap tempo: tocá al menos ' + tapMinimo + ' veces al ritmo'">
+  <button type="button" class="side-btn tap" [class.is-tapping]="toques > 0" (click)="vibrar(); m.tap()"
+    [appTip]="'Tap tempo: tocá al menos {n} veces al ritmo de la música' | t: { n: tapMinimo }"
+    [attr.aria-label]="'Tap tempo: tocá al menos {n} veces al ritmo' | t: { n: tapMinimo }">
     <ion-icon name="hand-left-outline" aria-hidden="true"></ion-icon>
     <span class="tap__dots" aria-hidden="true">
       @for (i of tapPuntos; track i) {
@@ -75,9 +75,9 @@
     </span>
     <span aria-live="polite">
       @if (toques === 0) {
-        Tap
+        {{ 'Tap' | t }}
       } @else if (toques < tapMinimo) {
-        {{ m.tapBpm() ? '≈' + m.tapBpm() + ' · ' : '' }}{{ tapMinimo - toques }} más
+        {{ m.tapBpm() ? '≈' + m.tapBpm() + ' · ' : '' }}{{ '{n} más' | t: { n: tapMinimo - toques } }}
       } @else {
         ✓ {{ m.bpm() }}
       }
@@ -88,24 +88,24 @@
     type="button"
     class="play-btn"
     [class.is-playing]="m.sonando()"
-    [attr.aria-label]="m.sonando() ? 'Detener' : 'Iniciar'"
-    [appTip]="m.sonando() ? 'Detener (Espacio)' : 'Iniciar (Espacio)'"
-    (click)="m.alternar()">
+    [attr.aria-label]="m.sonando() ? ('Detener' | t) : ('Iniciar' | t)"
+    [appTip]="m.sonando() ? ('Detener (Espacio)' | t) : ('Iniciar (Espacio)' | t)"
+    (click)="vibrar(); m.alternar()">
     <ion-icon [name]="m.sonando() ? 'stop' : 'play'" aria-hidden="true"></ion-icon>
   </button>
 
   <div class="side-btn side-btn--info" aria-live="polite">
     <strong>{{ m.compasesTocados() }}</strong>
-    <span>compases</span>
+    <span>{{ 'compases' | t }}</span>
   </div>
 </div>
 
 <!-- Compás y subdivisión -->
-<h3 class="section-title">Compás</h3>
+<h3 class="section-title">{{ 'Compás' | t }}</h3>
 <div class="card">
   <div class="signature">
     <ion-select
-      label="Pulsos"
+      [label]="'Pulsos' | t"
       labelPlacement="stacked"
       fill="outline"
       interface="popover"
@@ -117,18 +117,18 @@
     </ion-select>
     <span class="signature__slash">/</span>
     <ion-select
-      label="Figura"
+      [label]="'Figura' | t"
       labelPlacement="stacked"
       fill="outline"
       interface="popover"
       [value]="c.figura"
       (ionChange)="onFigura($event)">
-      <ion-select-option [value]="4">4 (negra)</ion-select-option>
-      <ion-select-option [value]="8">8 (corchea)</ion-select-option>
+      <ion-select-option [value]="4">{{ '4 (negra)' | t }}</ion-select-option>
+      <ion-select-option [value]="8">{{ '8 (corchea)' | t }}</ion-select-option>
     </ion-select>
   </div>
 
-  <p class="label">Subdivisión</p>
+  <p class="label">{{ 'Subdivisión' | t }}</p>
   <div class="chip-grid">
     @for (s of subdivisiones; track s.id) {
       <button
@@ -137,26 +137,26 @@
         [class.is-on]="c.subdivision === s.id"
         [attr.aria-pressed]="c.subdivision === s.id"
         (click)="m.actualizar({ subdivision: s.id })">
-        <span class="sym" aria-hidden="true">{{ s.simbolo }}</span>{{ s.nombre }}
+        <span class="sym" aria-hidden="true">{{ s.simbolo }}</span>{{ s.nombre | t }}
       </button>
     }
   </div>
 </div>
 
 <!-- Sonido -->
-<h3 class="section-title">Sonido</h3>
+<h3 class="section-title">{{ 'Sonido' | t }}</h3>
 <div class="card">
   <ion-segment [value]="c.sonido" (ionChange)="onSonido($event)">
     @for (s of sonidos; track s.id) {
       <ion-segment-button [value]="s.id">
-        <ion-label>{{ s.nombre }}</ion-label>
+        <ion-label>{{ s.nombre | t }}</ion-label>
       </ion-segment-button>
     }
   </ion-segment>
 
   <ion-range
     class="volume"
-    aria-label="Volumen"
+    [attr.aria-label]="'Volumen' | t"
     [min]="0"
     [max]="100"
     [value]="c.volumen * 100"
@@ -167,17 +167,17 @@
 </div>
 
 <!-- Entrenador de velocidad -->
-<h3 class="section-title">Entrenador de velocidad</h3>
+<h3 class="section-title">{{ 'Entrenador de velocidad' | t }}</h3>
 <div class="card">
   <ion-toggle [checked]="c.entrenador.activo" (ionChange)="onEntrenadorActivo($event)" justify="space-between">
-    Subir el tempo automáticamente
+    {{ 'Subir el tempo automáticamente' | t }}
   </ion-toggle>
 
   @if (c.entrenador.activo) {
     <div class="trainer">
       <ion-input
         type="number"
-        label="Cada (compases)"
+        [label]="'Cada (compases)' | t"
         labelPlacement="stacked"
         fill="outline"
         inputmode="numeric"
@@ -188,7 +188,7 @@
       </ion-input>
       <ion-input
         type="number"
-        label="Sumar (BPM)"
+        [label]="'Sumar (BPM)' | t"
         labelPlacement="stacked"
         fill="outline"
         inputmode="numeric"
@@ -199,7 +199,7 @@
       </ion-input>
       <ion-input
         type="number"
-        label="Hasta (BPM)"
+        [label]="'Hasta (BPM)' | t"
         labelPlacement="stacked"
         fill="outline"
         inputmode="numeric"
@@ -210,10 +210,9 @@
       </ion-input>
     </div>
     <p class="hint hint--left">
-      Cada {{ c.entrenador.cadaCompases }} compases suma {{ c.entrenador.incremento }} BPM hasta llegar a
-      {{ c.entrenador.bpmMax }}.
+      {{ 'Cada {cada} compases suma {inc} BPM hasta llegar a {max}.' | t: { cada: c.entrenador.cadaCompases, inc: c.entrenador.incremento, max: c.entrenador.bpmMax } }}
     </p>
   }
 </div>
 
-<p class="hint keys">Atajos: <kbd>Espacio</kbd> play/stop · <kbd>↑</kbd><kbd>↓</kbd> tempo · <kbd>T</kbd> tap</p>
+<p class="hint keys">{{ 'Atajos:' | t }} <kbd>{{ 'Espacio' | t }}</kbd> {{ 'play/stop ·' | t }} <kbd>↑</kbd><kbd>↓</kbd> {{ 'tempo ·' | t }} <kbd>T</kbd> {{ 'tap' | t }}</p>

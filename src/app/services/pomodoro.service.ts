@@ -4,6 +4,7 @@ import { ConfigPomodoro, FasePomodoro } from '../models/practica.model';
 import { AvisosService } from './avisos.service';
 import { AudioContextService } from './audio/audio-context.service';
 
+import { t } from '../i18n/i18n';
 const ID_NOTIFICACION = 7001;
 
 export const NOMBRE_FASE: Record<FasePomodoro, string> = {
@@ -65,8 +66,8 @@ export class PomodoroService {
     this.timer = setInterval(() => this.tick(), 250);
     this.avisos.programar(
       ID_NOTIFICACION,
-      this.fase() === 'trabajo' ? '¡Pomodoro terminado!' : '¡Se terminó el descanso!',
-      this.fase() === 'trabajo' ? 'Tomate un descanso.' : 'Volvé a practicar.',
+      this.fase() === 'trabajo' ? t('¡Pomodoro terminado!') : t('¡Se terminó el descanso!'),
+      this.fase() === 'trabajo' ? t('Tomate un descanso.') : t('Volvé a practicar.'),
       this.restanteMs
     );
   }

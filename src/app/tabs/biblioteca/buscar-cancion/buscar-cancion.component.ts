@@ -6,6 +6,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { ResultadoCancion } from '../../../models/biblioteca.model';
 import { reloj } from '../../../utils/fechas';
 
+import { t } from '../../../i18n/i18n';
 /** Buscador de canciones (iTunes) con fragmento de 30 s para escuchar antes de agregar. */
 @Component({
   selector: 'app-buscar-cancion',
@@ -89,7 +90,7 @@ export class BuscarCancionComponent implements OnDestroy {
     try {
       const id = await this.piezas.crear(this.piezas.desdeItunes(r));
       this.agregadas.update(a => ({ ...a, [r.itunesId]: id }));
-      this.notify.ok(`"${r.titulo}" se agregó a tu biblioteca.`);
+      this.notify.ok(t('"{titulo}" se agregó a tu biblioteca.', { titulo: r.titulo }));
     } catch (e) {
       console.error(e);
       this.notify.error('No se pudo agregar. ¿Iniciaste sesión y tenés conexión?');

@@ -5,8 +5,10 @@ import { catchError, firstValueFrom, filter, of, take, timeout } from 'rxjs';
 import { RutinasService, minutosRutina, nuevoIdBloque } from '../../../services/rutinas.service';
 import { NotificationService } from '../../../services/notification.service';
 import { BloqueRutina, Rutina, TipoRutina } from '../../../models/practica.model';
-import { DIAS_LARGOS, duracionTexto } from '../../../utils/fechas';
+import { duracionTexto } from '../../../utils/fechas';
+import { diasAbreviados, diasLargos } from '../../../i18n/i18n';
 
+import { t } from '../../../i18n/i18n';
 const SUGERENCIAS: Omit<BloqueRutina, 'id'>[] = [
   { titulo: 'Calentamiento', minutos: 10, bpmObjetivo: 70 },
   { titulo: 'Técnica', minutos: 15, bpmObjetivo: 80 },
@@ -31,7 +33,11 @@ export class RutinaEditorPage implements OnInit {
   private rutinasSrv = inject(RutinasService);
 
   readonly sugerencias = SUGERENCIAS;
-  readonly diasSemana = DIAS_LARGOS.map((nombre, i) => ({ i, corto: nombre.slice(0, 2), nombre }));
+  /** Lunes a domingo en el idioma activo. */
+  get diasSemana() {
+    const cortos = diasAbreviados();
+    return diasLargos().map((nombre, i) => ({ i, corto: cortos[i].slice(0, 2), nombre }));
+  }
   readonly diasMes = Array.from({ length: 31 }, (_, i) => i + 1);
   readonly tipos: { id: TipoRutina; nombre: string }[] = [
     { id: 'diaria', nombre: 'Diaria' },
@@ -143,29 +149,26 @@ export class RutinaEditorPage implements OnInit {
     }
   }
 
+  /** Borra al instante y ofrece "Deshacer" (las sesiones ya registradas se conservan igual). */
   async eliminar() {
     if (!this.id) return;
-    const alerta = await this.alerts.create({
-      header: 'Eliminar rutina',
-      message: `¿Eliminar "${this.rutina.nombre}"? Las sesiones ya registradas se conservan.`,
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        {
-          text: 'Eliminar',
-          role: 'destructive',
-          handler: async () => {
-            try {
-              await this.rutinasSrv.eliminar(this.id!);
-              this.notify.ok('Rutina eliminada.');
-              this.nav.navigateBack('/tabs/practica');
-            } catch {
-              this.notify.error('No se pudo eliminar.');
-            }
-          },
-        },
-      ],
-    });
-    await alerta.present();
+    const nombre = this.rutina.nombre;
+    let deshacer: () => Promise<void>;
+    try {
+      deshacer = await this.rutinasSrv.eliminar(this.id);
+    } catch {
+      this.notify.error('No se pudo eliminar.');
+      return;
+    }
+    this.nav.navigateBack('/tabs/practica');
+    if (await this.notify.conDeshacer(t('Rutina "{nombre}" eliminada.', { nombre }))) {
+      try {
+        await deshacer();
+        this.notify.ok('Rutina recuperada.');
+      } catch {
+        this.notify.error('No se pudo recuperar la rutina.');
+      }
+    }
   }
 
   private vacia(): Rutina {

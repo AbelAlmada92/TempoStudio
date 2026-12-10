@@ -1,57 +1,75 @@
 <ion-content class="auth" [fullscreen]="true">
   <div class="auth__wrap">
-    <app-brand class="ion-margin-bottom"></app-brand>
+    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 
-    <h1 class="auth__title" style="margin-top: 36px">Hola de nuevo</h1>
-    <p class="auth__subtitle">Ingresá para seguir con tu práctica.</p>
-
-    @if (!configurado) {
-      <div class="notice ion-margin-bottom">
-        <ion-icon name="warning-outline" aria-hidden="true"></ion-icon>
-        <span>Firebase todavía no está configurado. Completá <b>src/environments/environment.ts</b>
-          con los datos de tu proyecto (ver <b>docs/FIREBASE_SETUP.md</b>).</span>
-      </div>
-    }
-
-    <form class="auth__form" (ngSubmit)="ingresar()" novalidate>
-      <ion-input
-        label="Email"
-        labelPlacement="floating"
-        fill="outline"
-        type="email"
-        name="email"
-        autocomplete="email"
-        inputmode="email"
-        [(ngModel)]="email">
-        <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
-      </ion-input>
-
-      <ion-input
-        label="Contraseña"
-        labelPlacement="floating"
-        fill="outline"
-        type="password"
-        name="password"
-        autocomplete="current-password"
-        [(ngModel)]="password">
-        <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
-        <ion-input-password-toggle slot="end"></ion-input-password-toggle>
-      </ion-input>
-
-      <button type="button" class="auth__link-btn" (click)="olvideMiClave()">¿Olvidaste tu contraseña?</button>
-
-      <ion-button expand="block" type="submit" class="btn-primary" [disabled]="cargando">
-        @if (cargando) {
-          <ion-spinner name="crescent"></ion-spinner>
-        } @else {
-          Ingresar
+    <header class="auth__hero">
+      <app-brand></app-brand>
+      <div class="eq" aria-hidden="true">
+        @for (b of barras; track $index) {
+          <i></i>
         }
-      </ion-button>
-    </form>
+      </div>
+      <p class="auth__tagline">{{ 'Tu estudio de práctica musical, en el bolsillo.' | t }}</p>
+      <ul class="auth__features" [attr.aria-label]="'Qué incluye' | t">
+        <li><ion-icon name="pulse-outline" aria-hidden="true"></ion-icon>{{ 'Metrónomo' | t }}</li>
+        <li><ion-icon name="musical-note-outline" aria-hidden="true"></ion-icon>{{ 'Afinador' | t }}</li>
+        <li><ion-icon name="mic-outline" aria-hidden="true"></ion-icon>{{ 'Multipista' | t }}</li>
+        <li><ion-icon name="stats-chart-outline" aria-hidden="true"></ion-icon>{{ 'Progreso' | t }}</li>
+      </ul>
+    </header>
+
+    <section class="auth__card">
+      <h1 class="auth__title">{{ 'Hola de nuevo' | t }}</h1>
+      <p class="auth__subtitle">{{ 'Ingresá para seguir con tu práctica.' | t }}</p>
+
+      @if (!configurado) {
+        <div class="notice ion-margin-bottom">
+          <ion-icon name="warning-outline" aria-hidden="true"></ion-icon>
+          <span>{{ 'Firebase todavía no está configurado. Completá' | t }} <b>{{ 'src/environments/environment.ts' | t }}</b>
+            {{ 'con los datos de tu proyecto (ver' | t }} <b>{{ 'docs/FIREBASE_SETUP.md' | t }}</b>).</span>
+        </div>
+      }
+
+      <form class="auth__form" (ngSubmit)="ingresar()" novalidate>
+        <ion-input
+          [label]="'Email' | t"
+          labelPlacement="floating"
+          fill="outline"
+          type="email"
+          name="email"
+          autocomplete="email"
+          inputmode="email"
+          [(ngModel)]="email">
+          <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
+        </ion-input>
+
+        <ion-input
+          [label]="'Contraseña' | t"
+          labelPlacement="floating"
+          fill="outline"
+          type="password"
+          name="password"
+          autocomplete="current-password"
+          [(ngModel)]="password">
+          <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+
+        <button type="button" class="auth__link-btn" (click)="olvideMiClave()">{{ '¿Olvidaste tu contraseña?' | t }}</button>
+
+        <ion-button expand="block" type="submit" class="btn-primary" [disabled]="cargando">
+          @if (cargando) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            {{ 'Ingresar' | t }}
+          }
+        </ion-button>
+      </form>
+    </section>
 
     <div class="auth__foot">
-      <span>¿No tenés cuenta?</span>
-      <a routerLink="/registro">Crear cuenta</a>
+      <span>{{ '¿No tenés cuenta?' | t }}</span>
+      <a routerLink="/registro">{{ 'Crear cuenta' | t }}</a>
     </div>
   </div>
 </ion-content>

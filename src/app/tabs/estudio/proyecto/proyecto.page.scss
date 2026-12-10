@@ -281,7 +281,10 @@
   }
 
   &__icon {
+    display: grid;
+    place-items: center;
     font-size: 20px;
+    color: var(--c, var(--ion-color-primary));
   }
 
   &__dot {
@@ -332,8 +335,8 @@
 }
 
 .ms {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
   border: 1px solid var(--app-border);
   background: none;
@@ -366,6 +369,21 @@
   overflow: hidden;
   cursor: pointer;
 
+  &__time {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    z-index: 3;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--ion-text-color);
+    color: var(--ion-background-color);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
   &__busy {
     position: absolute;
     inset: 0;
@@ -380,6 +398,9 @@
 
 .wave {
   position: absolute;
+  // Arrastrable en horizontal; el desplazamiento vertical de la página sigue funcionando.
+  touch-action: pan-y;
+  cursor: grab;
   top: 4px;
   bottom: 4px;
   height: calc(100% - 8px);
@@ -388,6 +409,13 @@
 
   rect {
     fill: var(--c);
+  }
+
+  &.is-drag {
+    cursor: grabbing;
+    outline: 2px solid var(--c);
+    outline-offset: 1px;
+    z-index: 2;
   }
 }
 
@@ -440,9 +468,9 @@
 
 .grid {
   display: grid;
-  grid-template-columns: 52px repeat(var(--pasos), minmax(20px, 1fr));
+  grid-template-columns: 52px repeat(var(--pasos), minmax(26px, 1fr));
   gap: 3px;
-  min-width: calc(52px + var(--pasos) * 23px);
+  min-width: calc(52px + var(--pasos) * 29px);
 
   &__label {
     font-size: 11px;
@@ -454,7 +482,7 @@
 }
 
 .cell {
-  height: 24px;
+  height: 30px;
   border: 0;
   border-radius: 5px;
   background: var(--app-chip-bg);

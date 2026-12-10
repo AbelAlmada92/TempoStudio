@@ -162,21 +162,39 @@
 }
 
 .play-btn {
+  position: relative;
   width: 88px;
   height: 88px;
   border-radius: 50%;
   border: 0;
-  background: var(--app-hero-gradient);
+  background: var(--app-brand-gradient);
   color: #fff;
   font-size: 38px;
   display: grid;
   place-items: center;
   cursor: pointer;
-  box-shadow: 0 14px 30px rgba(var(--ion-color-primary-rgb), 0.38);
-  transition: transform 0.1s;
+  box-shadow:
+    0 14px 30px rgba(var(--ion-color-primary-rgb), 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.18s var(--app-ease);
 
   &:active {
-    transform: scale(0.95);
+    transform: scale(0.94);
+  }
+
+  /* Halo que late mientras suena */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2px solid rgba(var(--ion-color-primary-rgb), 0.45);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &.is-playing::before {
+    animation: halo 1.6s ease-out infinite;
   }
 
   &.is-playing {
@@ -318,5 +336,16 @@
 
   @media (pointer: coarse) {
     display: none;
+  }
+}
+
+@keyframes halo {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
   }
 }

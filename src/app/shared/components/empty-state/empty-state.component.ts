@@ -27,6 +27,22 @@ import { Component, Input } from '@angular/core';
       text-align: center;
       padding: 28px 22px;
     }
+    .empty {
+      position: relative;
+      overflow: hidden;
+    }
+    /* Halo de color detrás del ícono */
+    .empty::before {
+      content: '';
+      position: absolute;
+      inset: -40% 10% auto;
+      height: 220px;
+      background: radial-gradient(closest-side, rgba(var(--ion-color-primary-rgb), 0.16), transparent);
+      pointer-events: none;
+    }
+    .empty > * {
+      position: relative;
+    }
     .empty__icon {
       width: 72px;
       height: 72px;
@@ -34,9 +50,11 @@ import { Component, Input } from '@angular/core';
       border-radius: 22px;
       display: grid;
       place-items: center;
-      background: rgba(var(--ion-color-primary-rgb), 0.12);
-      color: var(--ion-color-primary);
-      font-size: 36px;
+      background: var(--app-brand-gradient);
+      box-shadow: var(--app-glow);
+      color: #fff;
+      font-size: 34px;
+      transform: rotate(-4deg);
     }
     .empty__tag {
       display: inline-block;

@@ -8,12 +8,12 @@
       <span class="note__solfeo">{{ l.solfeo }}</span>
     } @else {
       <span class="note__name note__name--idle">–</span>
-      <span class="note__solfeo">{{ af.activo() ? 'Tocá una nota' : 'Micrófono apagado' }}</span>
+      <span class="note__solfeo">{{ af.activo() ? ('Tocá una nota' | t) : ('Micrófono apagado' | t) }}</span>
     }
   </div>
 
   <svg class="meter" viewBox="0 0 300 70" role="img"
-       [attr.aria-label]="l ? 'Desvío: ' + (l.cents | number: '1.0-0') + ' cents' : 'Sin lectura'">
+       [attr.aria-label]="l ? ('Desvío: {n} cents' | t: { n: (l.cents | number: '1.0-0') }) : ('Sin lectura' | t)">
     <rect class="meter__ok" [attr.x]="x(-5)" y="8" [attr.width]="x(5) - x(-5)" height="40" rx="4" />
     @for (m of marcas; track m) {
       <line class="meter__tick" [class.meter__tick--major]="m % 50 === 0 || m === 0"
@@ -32,9 +32,9 @@
 
   <div class="readout">
     @switch (estado()) {
-      @case ('afinado') { <strong>Afinado</strong> }
-      @case ('bajo') { <strong>Bajo · subí la afinación</strong> }
-      @case ('alto') { <strong>Alto · bajá la afinación</strong> }
+      @case ('afinado') { <strong>{{ 'Afinado' | t }}</strong> }
+      @case ('bajo') { <strong>{{ 'Bajo · subí la afinación' | t }}</strong> }
+      @case ('alto') { <strong>{{ 'Alto · bajá la afinación' | t }}</strong> }
       @default { <strong>&nbsp;</strong> }
     }
     @if (l) {
@@ -43,14 +43,14 @@
   </div>
 
   @if (af.activo()) {
-    <div class="level" [class.is-on]="af.haysenal()" role="meter" aria-label="Nivel del micrófono"
+    <div class="level" [class.is-on]="af.haysenal()" role="meter" [attr.aria-label]="'Nivel del micrófono' | t"
          aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="(af.nivel() * 100 | number: '1.0-0')">
       <ion-icon name="mic" aria-hidden="true"></ion-icon>
       <div class="level__bar"><span [style.width.%]="af.nivel() * 100"></span></div>
     </div>
     @if (!l) {
       <p class="level__hint">
-        {{ af.haysenal() ? 'Escuchando… dejá sonar la nota' : 'Tocá una cuerda cerca del micrófono' }}
+        {{ af.haysenal() ? ('Escuchando… dejá sonar la nota' | t) : ('Tocá una cuerda cerca del micrófono' | t) }}
       </p>
     }
   }
@@ -65,62 +65,62 @@
   <ion-button expand="block" class="mic-btn" [class.btn-primary]="!af.activo()" [fill]="af.activo() ? 'outline' : 'solid'"
               (click)="af.activo() ? af.detener() : af.iniciar()">
     <ion-icon slot="start" [name]="af.activo() ? 'mic-off-outline' : 'mic-outline'" aria-hidden="true"></ion-icon>
-    {{ af.activo() ? 'Apagar micrófono' : 'Activar micrófono' }}
+    {{ af.activo() ? ('Apagar micrófono' | t) : ('Activar micrófono' | t) }}
   </ion-button>
 </div>
 
 <!-- Instrumento y afinación -->
-<h3 class="section-title">Instrumento</h3>
+<h3 class="section-title">{{ 'Instrumento' | t }}</h3>
 <div class="card">
   <ion-select
-    label="Afinar como"
+    [label]="'Afinar como' | t"
     labelPlacement="stacked"
     fill="outline"
     interface="popover"
     [value]="instrumento()"
     (ionChange)="onInstrumento($event)">
     @for (i of instrumentos; track i.id) {
-      <ion-select-option [value]="i.id">{{ i.nombre }}</ion-select-option>
+      <ion-select-option [value]="i.id">{{ i.nombre | t }}</ion-select-option>
     }
   </ion-select>
 
   @if (afinaciones().length > 1) {
-    <p class="label">Afinación</p>
+    <p class="label">{{ 'Afinación' | t }}</p>
     <div class="chip-grid">
       @for (a of afinaciones(); track a.id) {
         <button type="button" class="chip" [class.is-on]="afinacion()?.id === a.id"
                 [attr.aria-pressed]="afinacion()?.id === a.id" (click)="elegirAfinacion(a.id)">
-          {{ a.nombre }}
+          {{ a.nombre | t }}
         </button>
       }
     </div>
   }
 
   @if (cuerdas().length) {
-    <p class="label">Cuerdas <span>· tocá una para escuchar la nota</span></p>
+    <p class="label">{{ 'Cuerdas' | t }} <span>{{ '· tocá una para escuchar la nota' | t }}</span></p>
     <div class="strings">
       @for (c of cuerdas(); track $index) {
         <button type="button" class="string" [class.is-active]="cuerdaActiva(c)"
                 [class.is-ok]="cuerdaActiva(c) && estado() === 'afinado'"
-                [attr.aria-label]="'Escuchar ' + c.etiqueta + c.octava" [appTip]="'Tocar ' + c.etiqueta + c.octava + ' de referencia'" (click)="escuchar(c)">
+                [attr.aria-label]="'Escuchar {nota}' | t: { nota: c.etiqueta + c.octava }" [appTip]="'Tocar {nota} de referencia' | t: { nota: c.etiqueta + c.octava }" (click)="escuchar(c)">
           <span class="string__note">{{ c.etiqueta }}</span>
           <span class="string__oct">{{ c.octava }}</span>
         </button>
       }
     </div>
   } @else {
-    <p class="hint">Modo cromático: muestra la nota más cercana a lo que toques.</p>
+    <p class="hint">{{ 'Modo cromático: muestra la nota más cercana a lo que toques.' | t }}</p>
   }
 </div>
 
 <!-- Calibración -->
-<h3 class="section-title">Calibración</h3>
+<h3 class="section-title">{{ 'Calibración' | t }}</h3>
 <div class="card">
   <div class="a4">
-    <span>La de referencia (A4)</span>
+    <span>{{ 'La de referencia (A4)' | t }}</span>
     <strong>{{ af.a4() }} Hz</strong>
   </div>
-  <ion-range aria-label="Frecuencia de referencia A4" [min]="430" [max]="450" [step]="1" [value]="af.a4()"
+  <ion-range [attr.aria-label]="'Frecuencia de referencia A4' | t" [min]="430" [max]="450" [step]="1" [value]="af.a4()"
              [ticks]="true" [snaps]="true" (ionChange)="onA4($event)">
     <span slot="start" class="range-end">430</span>
     <span slot="end" class="range-end">450</span>

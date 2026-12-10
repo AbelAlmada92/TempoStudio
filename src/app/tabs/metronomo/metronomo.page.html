@@ -2,10 +2,10 @@
   <ion-toolbar>
     <ion-segment [value]="vista" (ionChange)="cambiarVista($event)" class="vista-switch">
       <ion-segment-button value="metronomo">
-        <ion-label>Metrónomo</ion-label>
+        <ion-label>{{ 'Metrónomo' | t }}</ion-label>
       </ion-segment-button>
       <ion-segment-button value="afinador">
-        <ion-label>Afinador</ion-label>
+        <ion-label>{{ 'Afinador' | t }}</ion-label>
       </ion-segment-button>
     </ion-segment>
     <ion-buttons slot="end">

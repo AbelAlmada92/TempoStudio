@@ -85,8 +85,8 @@ src/app/
 ## Estudio (fase 5)
 
 - **Proyectos** con tempo, compás (4/4 o 3/4) y largo en compases. Se guardan **en el dispositivo** (IndexedDB: `datos` para el proyecto, `archivos` para el audio WAV); no se suben a Firebase.
-- **Grabación multipista**: cada toma se suma como pista nueva y se escucha todo lo anterior mientras grabás (usá auriculares). Cuenta previa de 1 compás y clic opcionales. La captura usa un AudioWorklet, así la toma queda alineada al tiempo; la **latencia** se compensa en *Ajustes avanzados*.
-- **Pistas**: volumen, paneo, mute/solo, mover ±10/±100 ms, renombrar, borrar, importar un archivo de audio (hasta 10 min).
+- **Grabación multipista**: cada toma se suma como pista nueva y se escucha todo lo anterior mientras grabás (usá auriculares). Cuenta previa de 1 compás y clic opcionales. La captura usa un AudioWorklet, así la toma queda alineada al tiempo; la **latencia** se compensa en *Ajustes de grabación*, a mano o con **Medir automáticamente** (8 clics por el parlante que se buscan en el micrófono).
+- **Pistas**: volumen, paneo, mute/solo, renombrar, importar un archivo de audio (hasta 10 min). Para moverlas en el tiempo se **arrastra la forma de onda** (pasos de 10 ms) o se usan los botones ±10/±100 ms. Al borrar una pista aparece **Deshacer** durante unos segundos.
 - **Tono**: de −24 a +24 semitonos sin cambiar la duración (phase vocoder). El preset *Octava abajo con graves* (−12 + filtro pasa bajos) convierte una guitarra en algo parecido a un bajo. Se calcula en un **Web Worker** (`tono.worker.ts`), así la pantalla no se traba y se puede cancelar; el resultado se guarda por pista y tono.
 - **Batería** sintetizada (bombo, caja, aro, hi-hat cerrado/abierto, tom, platillo) con estilos (rock, pop, balada, funk, disco, reggaetón, bossa, cumbia, vals, metrónomo) y grilla editable de semicorcheas (golpe / suave / apagado).
 - **Exportar** la mezcla (pistas audibles + batería) en MP3 192 kbps o WAV 16 bits, renderizada con `OfflineAudioContext` y normalizada si satura. En el navegador se descarga; en Android/iOS se guarda en la caché de la app (`@capacitor/filesystem`) y se abre el menú de compartir (`@capacitor/share`).
@@ -98,6 +98,44 @@ src/app/
 - Racha actual y mejor, sesiones, promedio por sesión y pomodoros.
 - Gráficos (Chart.js, una serie con el color de acento): minutos por día/semana con línea de objetivo y vista de tabla, tiempo por actividad, evolución del tempo por bloque.
 - Mapa de constancia de 18 semanas y progreso del repertorio hacia el tempo objetivo de cada pieza.
+
+## Detalles de uso
+
+- **Pantalla encendida** mientras suena el metrónomo, corre una sesión o el estudio reproduce/graba (Screen Wake Lock); al detenerse vuelve a apagarse normalmente.
+- **Vibración** corta al tocar play, grabar, tap tempo y pausar la sesión (solo en el celular, `@capacitor/haptics`).
+- **Sin conexión**: Firestore usa caché local persistente; lo ya visto carga al instante y los cambios se sincronizan al volver internet.
+- **Deshacer** al borrar una pieza, una rutina o una pista del estudio (en lugar de pedir confirmación).
+- Esqueletos de carga con la forma del contenido en Progreso y Biblioteca.
+
+## Diseño
+
+- Tokens en `src/theme/variables.scss`. El color de acento lo elige cada usuario; de él salen el degradé de marca (`--app-brand-gradient`, acento → magenta), el brillo de fondo (`--app-ambient`) y el halo de los botones (`--app-glow`), así todo sigue al color elegido en claro y oscuro.
+- `btn-primary` lleva el degradé; `.icon-tile` es el mosaico de ícono con degradé; `.section-title` lleva una marca de color.
+- Login, registro y onboarding: fondo "aurora" animado, ecualizador, frase de valor e indicador de pasos (`.steps`).
+- Desde 992px de ancho (PC) las pestañas pasan a ser un menú lateral, el contenido se ensancha a 960px y el login se arma en dos columnas.
+- Sin emojis en la interfaz: íconos de Ionicons más dos propios con el mismo trazo (`src/assets/icon/pomodoro.svg` y `bateria.svg`, usados con `<ion-icon src="…">`).
+- Animaciones cortas de entrada (`.page-wrap > *` escalonado) que se apagan con `prefers-reduced-motion`.
+
+## Idiomas
+
+Español (base), inglés, portugués (Brasil) y francés. Se elige en **Perfil → Apariencia → Idioma** y cambia al instante, sin recargar. La primera vez se usa el idioma del dispositivo si está disponible; si no, español.
+
+- Los textos se escriben en español y ese texto es la clave: `{{ 'Guardar' | t }}` en plantillas y `t('Guardar')` en código. Si falta una traducción, se muestra el español.
+- Datos variables con parámetros: `t('Pista {n}', { n: 3 })`. Los plurales se eligen antes de traducir: `(n === 1 ? '{n} pieza' : '{n} piezas') | t: { n }`.
+- Fechas y números salen de `Intl` con el formato de cada idioma (pipe `fecha`, funciones `fecha()`, `meses()`, `diasCortos()`).
+- Diccionarios en `src/app/i18n/en.ts`, `pt.ts` y `fr.ts`; se cargan solo cuando se elige ese idioma.
+- En `ion-button`, las etiquetas accesibles traducidas van con `[appAria]` en lugar de `[attr.aria-label]` (Ionic falla si ese atributo cambia antes de que el botón cargue).
+- `npm test` revisa que cada texto de la app tenga traducción en los tres idiomas y que respete los `{parámetros}`.
+
+Para sumar un idioma: crear `src/app/i18n/xx.ts` con las mismas claves, agregarlo a `IDIOMAS` y a `cargadores` en `i18n.ts`, y sumarlo al test.
+
+## Tests
+
+```bash
+npm test
+```
+
+Prueban las partes con cálculos, sin navegador: estadísticas (rachas, promedios, actividades), patrones de batería, codificación WAV, cambio de tono y la detección de latencia, más la cobertura de traducciones. Se compilan con esbuild y corren con el test runner de Node (`tests/*.test.ts`).
 
 ## Android
 

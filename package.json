@@ -8,7 +8,8 @@
     "start": "ng serve",
     "build": "ng build",
     "build:prod": "ng build --configuration production",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "test": "esbuild \"tests/*.test.ts\" --bundle --platform=node --format=esm --packages=external --outdir=.tests-out --out-extension:.js=.mjs --log-level=warning && node --test \".tests-out/*.test.mjs\""
   },
   "dependencies": {
     "@angular/animations": "~20.3.7",

@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { ToastController } from '@ionic/angular';
 import { PerfilService } from './perfil.service';
 
+import { t } from '../i18n/i18n';
 const CLAVE_SALUDADO = 'ts-saludado';
 const CLAVE_NUEVO = 'ts-bienvenida-nuevo';
 
@@ -58,8 +59,8 @@ export class BienvenidaService {
     const nombre = this.perfiles.perfil?.nombre?.trim();
     const frase = FRASES[Math.floor(Math.random() * FRASES.length)];
     const toast = await this.toasts.create({
-      header: `${saludo()}${nombre ? ', ' + nombre : ''}! 👋`,
-      message: frase,
+      header: nombre ? t('{saludo}, {nombre}!', { saludo: saludo(), nombre }) : t('{saludo}!', { saludo: saludo() }),
+      message: t(frase),
       duration: 4500,
       position: 'top',
       cssClass: 'welcome-toast',
@@ -103,8 +104,8 @@ export class BienvenidaService {
 
 function saludo(): string {
   const h = new Date().getHours();
-  if (h < 6) return '¡Hola, ave nocturna';
-  if (h < 13) return '¡Buen día';
-  if (h < 20) return '¡Buenas tardes';
-  return '¡Buenas noches';
+  if (h < 6) return t('¡Hola, ave nocturna');
+  if (h < 13) return t('¡Buen día');
+  if (h < 20) return t('¡Buenas tardes');
+  return t('¡Buenas noches');
 }

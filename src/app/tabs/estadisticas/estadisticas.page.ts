@@ -15,9 +15,6 @@ import {
 } from '../../services/estadisticas';
 import { ESTADOS_PIEZA } from '../../models/biblioteca.model';
 import {
-  DIAS_CORTOS,
-  DIAS_LARGOS,
-  MESES,
   claveDia,
   diaSemana,
   diasEnMes,
@@ -28,10 +25,14 @@ import {
   sumarDias,
 } from '../../utils/fechas';
 
+import { diasCortos, diasLargos, fecha, meses, t } from '../../i18n/i18n';
 type Periodo = 'semana' | 'mes' | 'trimestre';
 
 /** Semanas que muestra el mapa de calor. */
 const SEMANAS_MAPA = 18;
+
+/** 20/11 (o 11/20 en inglés). */
+const dm = (d: Date) => fecha(d, { day: 'numeric', month: 'numeric' });
 
 @Component({
   selector: 'app-estadisticas',
@@ -102,11 +103,11 @@ export class EstadisticasPage {
     const ult = sumarDias(fin, -1);
     switch (this.periodo()) {
       case 'semana':
-        return this.desplazamiento() === 0 ? 'Esta semana' : `${ini.getDate()}/${ini.getMonth() + 1} – ${ult.getDate()}/${ult.getMonth() + 1}`;
+        return this.desplazamiento() === 0 ? t('Esta semana') : `${dm(ini)} – ${dm(ult)}`;
       case 'mes':
-        return `${MESES[ini.getMonth()]} ${ini.getFullYear()}`;
+        return `${meses()[ini.getMonth()]} ${ini.getFullYear()}`;
       case 'trimestre':
-        return this.desplazamiento() === 0 ? 'Últimas 12 semanas' : `${ini.getDate()}/${ini.getMonth() + 1} – ${ult.getDate()}/${ult.getMonth() + 1}`;
+        return this.desplazamiento() === 0 ? t('Últimas 12 semanas') : `${dm(ini)} – ${dm(ult)}`;
     }
   });
 
@@ -122,16 +123,18 @@ export class EstadisticasPage {
       for (let d = new Date(ini), i = 0; d < fin; d = sumarDias(d, 7), i++) {
         let m = 0;
         for (let j = 0; j < 7; j++) m += porDia.get(claveDia(sumarDias(d, j))) ?? 0;
-        etiquetas.push(`${d.getDate()}/${d.getMonth() + 1}`);
-        largas.push(`Semana del ${d.getDate()}/${d.getMonth() + 1}`);
+        etiquetas.push(dm(d));
+        largas.push(t('Semana del {fecha}', { fecha: dm(d) }));
         valores.push(Math.round(m));
         if (d <= this.hoy && this.hoy < sumarDias(d, 7)) resaltar = i;
       }
     } else {
+      const cortos = diasCortos();
+      const largos = diasLargos();
       for (let d = new Date(ini), i = 0; d < fin; d = sumarDias(d, 1), i++) {
         const semana = this.periodo() === 'semana';
-        etiquetas.push(semana ? DIAS_CORTOS[diaSemana(d)] : String(d.getDate()));
-        largas.push(`${DIAS_LARGOS[diaSemana(d)]} ${d.getDate()}/${d.getMonth() + 1}`);
+        etiquetas.push(semana ? cortos[diaSemana(d)] : String(d.getDate()));
+        largas.push(`${largos[diaSemana(d)]} ${dm(d)}`);
         valores.push(Math.round(porDia.get(claveDia(d)) ?? 0));
         if (d.getTime() === this.hoy.getTime()) resaltar = i;
       }
@@ -155,8 +158,7 @@ export class EstadisticasPage {
     const t = this.tempoElegido();
     if (!t) return null;
     const etiquetas = t.puntos.map(p => {
-      const d = new Date(p.fecha);
-      return `${d.getDate()}/${d.getMonth() + 1}`;
+      return dm(new Date(p.fecha));
     });
     const valores = t.puntos.map(p => p.bpm);
     const primero = valores[0];
@@ -176,19 +178,20 @@ export class EstadisticasPage {
       const m = porDia.get(claveDia(d)) ?? 0;
       celdas.push({
         clave: claveDia(d),
-        texto: `${d.getDate()}/${d.getMonth() + 1}: ${m >= 1 ? duracionTexto(m) : 'sin práctica'}`,
+        texto: `${dm(d)}: ${m >= 1 ? duracionTexto(m) : t('sin práctica')}`,
         nivel: m < 1 ? 0 : Math.min(4, Math.ceil((m / max) * 4)),
         futuro: d > this.hoy,
         col: Math.floor(i / 7) + 2,
         fila: (i % 7) + 2,
       });
     }
-    const meses: { col: number; nombre: string }[] = [];
+    const cortos = meses('short');
+    const etiquetasMes: { col: number; nombre: string }[] = [];
     for (let s = 0; s < SEMANAS_MAPA; s++) {
       const d = sumarDias(inicio, s * 7);
-      if (s === 0 || d.getDate() <= 7) meses.push({ col: s + 1, nombre: MESES[d.getMonth()].slice(0, 3) });
+      if (s === 0 || d.getDate() <= 7) etiquetasMes.push({ col: s + 1, nombre: cortos[d.getMonth()] });
     }
-    return { celdas, meses };
+    return { celdas, meses: etiquetasMes };
   });
 
   readonly repertorio = computed(() => {
@@ -204,7 +207,9 @@ export class EstadisticasPage {
     };
   });
 
-  readonly diasSemana = DIAS_CORTOS;
+  get diasSemana() {
+    return diasCortos();
+  }
   readonly semanasMapa = SEMANAS_MAPA;
 
   setPeriodo(ev: CustomEvent) {

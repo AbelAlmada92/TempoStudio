@@ -22,6 +22,7 @@ import {
 import { Rutina } from '../../../models/practica.model';
 import { duracionTexto, reloj } from '../../../utils/fechas';
 
+import { t } from '../../../i18n/i18n';
 const PDF_MAX_MB = 25;
 
 /**
@@ -132,7 +133,7 @@ export class PiezaPage implements OnDestroy {
   setEstado(e: EstadoPieza) {
     const antes = this.p()?.estado;
     this.cambiar({ estado: e });
-    if (e === 'dominada' && antes !== 'dominada') this.notify.ok('¡Felicitaciones! Una pieza más dominada 🏆');
+    if (e === 'dominada' && antes !== 'dominada') this.notify.ok('¡Felicitaciones! Una pieza más dominada');
   }
 
   setTipo(ev: CustomEvent) {
@@ -170,11 +171,11 @@ export class PiezaPage implements OnDestroy {
     if (!p?.id) return;
     if (this.sesion.activa()) {
       const a = await this.alerts.create({
-        header: 'Ya hay una sesión en curso',
-        message: 'Terminala o descartala antes de empezar otra.',
+        header: t('Ya hay una sesión en curso'),
+        message: t('Terminala o descartala antes de empezar otra.'),
         buttons: [
-          { text: 'Cancelar', role: 'cancel' },
-          { text: 'Ver sesión', handler: () => this.router.navigate(['/tabs/practica/sesion']) },
+          { text: t('Cancelar'), role: 'cancel' },
+          { text: t('Ver sesión'), handler: () => this.router.navigate(['/tabs/practica/sesion']) },
         ],
       });
       return a.present();
@@ -234,16 +235,16 @@ export class PiezaPage implements OnDestroy {
 
   async agregarEnlace(sugerido?: { titulo: string; url: string }) {
     const alerta = await this.alerts.create({
-      header: 'Agregar enlace',
-      message: 'Un video, audio, partitura o tablatura de referencia.',
+      header: t('Agregar enlace'),
+      message: t('Un video, audio, partitura o tablatura de referencia.'),
       inputs: [
-        { name: 'url', type: 'url', placeholder: 'https://…', value: sugerido?.url ?? '' },
-        { name: 'titulo', placeholder: 'Nombre (ej.: Clase en YouTube)', value: sugerido?.titulo ?? '', attributes: { maxlength: 80 } },
+        { name: 'url', type: 'url', placeholder: t('https://…'), value: sugerido?.url ?? '' },
+        { name: 'titulo', placeholder: t('Nombre (ej.: Clase en YouTube)'), value: sugerido?.titulo ?? '', attributes: { maxlength: 80 } },
       ],
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: t('Cancelar'), role: 'cancel' },
         {
-          text: 'Agregar',
+          text: t('Agregar'),
           handler: (v: { url: string; titulo: string }) => {
             const url = normalizarUrl(v.url);
             if (!url) {
@@ -266,7 +267,7 @@ export class PiezaPage implements OnDestroy {
   }
 
   async quitarEnlace(e: EnlacePieza) {
-    const ok = await this.confirmar('Quitar enlace', `¿Quitar "${e.titulo}"?`, 'Quitar');
+    const ok = await this.confirmar(t('Quitar enlace'), t('¿Quitar "{titulo}"?', { titulo: e.titulo }), t('Quitar'));
     if (ok) this.cambiar({ enlaces: (this.p()?.enlaces ?? []).filter(x => x.id !== e.id) });
   }
 
@@ -285,7 +286,7 @@ export class PiezaPage implements OnDestroy {
       return;
     }
     if (archivo.size > PDF_MAX_MB * 1024 * 1024) {
-      this.notify.error(`El PDF supera los ${PDF_MAX_MB} MB.`);
+      this.notify.error(t('El PDF supera los {mb} MB.', { mb: PDF_MAX_MB }));
       return;
     }
     const pdf: PdfPieza = { id: `pdf-${nuevoId()}`, nombre: archivo.name, bytes: archivo.size, agregadoEn: Date.now() };
@@ -319,7 +320,7 @@ export class PiezaPage implements OnDestroy {
   }
 
   async quitarPdf(pdf: PdfPieza) {
-    const ok = await this.confirmar('Quitar PDF', `¿Quitar "${pdf.nombre}"? Se borra de este dispositivo.`, 'Quitar');
+    const ok = await this.confirmar(t('Quitar PDF'), t('¿Quitar "{nombre}"? Se borra de este dispositivo.', { nombre: pdf.nombre }), t('Quitar'));
     if (!ok) return;
     this.cambiar({ pdfs: (this.p()?.pdfs ?? []).filter(x => x.id !== pdf.id) });
     this.archivos.eliminar(pdf.id).catch(() => undefined);
@@ -336,16 +337,25 @@ export class PiezaPage implements OnDestroy {
   async eliminar() {
     const p = this.p();
     if (!p) return;
-    const ok = await this.confirmar('Eliminar pieza', `¿Eliminar "${p.titulo}" de tu biblioteca? No se puede deshacer.`, 'Eliminar');
-    if (!ok) return;
+    let borrado;
     try {
       this.pendientes = {};
-      await this.piezasSrv.eliminar(p);
-      this.notify.ok('Pieza eliminada.');
-      this.nav.navigateBack('/tabs/biblioteca');
+      borrado = await this.piezasSrv.eliminar(p);
     } catch (e) {
       console.error(e);
       this.notify.error('No se pudo eliminar la pieza.');
+      return;
+    }
+    this.nav.navigateBack('/tabs/biblioteca');
+    if (await this.notify.conDeshacer(t('"{titulo}" eliminada.', { titulo: p.titulo }))) {
+      try {
+        await borrado.deshacer();
+        this.notify.ok('Pieza recuperada.');
+      } catch {
+        this.notify.error('No se pudo recuperar la pieza.');
+      }
+    } else {
+      await borrado.confirmar();
     }
   }
 
@@ -354,7 +364,7 @@ export class PiezaPage implements OnDestroy {
       header,
       message,
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: t('Cancelar'), role: 'cancel' },
         { text: texto, role: 'confirm', cssClass: 'alert-danger' },
       ],
     });

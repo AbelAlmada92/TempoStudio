@@ -272,9 +272,16 @@
 }
 
 /* ---------- Pomodoro ---------- */
-.tomato {
-  font-size: 18px;
-  margin-right: 6px;
+.pomo-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: -2px;
+
+  ion-icon {
+    font-size: 14px;
+    color: var(--ion-color-primary);
+  }
 }
 
 .pomo-card {
@@ -291,8 +298,15 @@
   }
 
   &__icon {
-    font-size: 30px;
-    line-height: 1;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    font-size: 26px;
+    color: #fff;
+    background: var(--app-brand-gradient);
+    box-shadow: var(--app-glow);
   }
 
   &__info {

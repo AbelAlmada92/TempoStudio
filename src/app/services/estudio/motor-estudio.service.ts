@@ -1,10 +1,11 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { FormatoMezcla, PistaEstudio, ProyectoEstudio } from '../../models/estudio.model';
 import { AudioContextService } from '../audio/audio-context.service';
 import { ArchivosLocalesService } from '../biblioteca/archivos-locales.service';
 import { agendarBateria, tocarClic } from './bateria';
-import { calcularPicos, cambiarTono, codificarMp3, codificarWav } from './dsp';
+import { calcularPicos, cambiarTono, codificarMp3, codificarWav, medirRetardo } from './dsp';
 import { clavePitch } from './proyectos-estudio.service';
+import { PantallaActivaService } from '../pantalla-activa.service';
 
 export type EstadoTransporte = 'detenido' | 'reproduciendo' | 'grabando';
 
@@ -75,6 +76,12 @@ export class MotorEstudioService {
   /** Pista que se está transponiendo y su avance (0..1). */
   readonly procesando = signal<{ pistaId: string; progreso: number } | null>(null);
   readonly activo = computed(() => this.estado() !== 'detenido');
+
+  constructor() {
+    // Pantalla encendida mientras se reproduce o se graba.
+    const pantalla = inject(PantallaActivaService);
+    effect(() => pantalla.marcar('estudio', this.activo()));
+  }
 
   private proyecto: ProyectoEstudio | null = null;
   private cancelarProceso: (() => void) | null = null;
@@ -281,6 +288,45 @@ export class MotorEstudioService {
       URL.revokeObjectURL(url);
       this.workletCargado = true;
     }
+  }
+
+  /**
+   * Mide la latencia de ida y vuelta (parlante → micrófono): hace sonar 8 clics y busca en
+   * la grabación cuánto tardan en llegar. Necesita el parlante del dispositivo (con
+   * auriculares el micrófono no escucha los clics). Devuelve los ms, o `null` si no se
+   * pudieron detectar con claridad.
+   */
+  async calibrarLatencia(): Promise<number | null> {
+    this.detener();
+    await this.prepararMicrofono();
+    const ctx = await this.audio.reanudar();
+
+    const trozos: { t: number; d: Float32Array }[] = [];
+    const nodo = new AudioWorkletNode(ctx, 'ts-grabador', { numberOfInputs: 1, numberOfOutputs: 1 });
+    nodo.port.onmessage = (e: MessageEvent<{ t: number; d: Float32Array }>) => trozos.push(e.data);
+    const silencio = ctx.createGain();
+    silencio.gain.value = 0;
+    this.entrada!.connect(nodo).connect(silencio).connect(ctx.destination);
+    const salida = ctx.createGain();
+    salida.connect(ctx.destination);
+
+    const CLICS = 8;
+    const SEPARACION = 0.5;
+    const t0 = ctx.currentTime + 0.5;
+    const tiempos = Array.from({ length: CLICS }, (_, k) => t0 + k * SEPARACION);
+    tiempos.forEach(t => tocarClic(ctx, salida, t, true));
+
+    try {
+      await esperar((0.5 + CLICS * SEPARACION + 0.5) * 1000);
+      nodo.port.postMessage('fin');
+      await esperar(120);
+    } finally {
+      this.entrada?.disconnect(nodo);
+      nodo.disconnect();
+      silencio.disconnect();
+      salida.disconnect();
+    }
+    return medirRetardo(trozos, tiempos, ctx.sampleRate);
   }
 
   /** Graba una toma nueva desde `desde`, escuchando las demás pistas (con cuenta previa opcional). */
@@ -538,6 +584,10 @@ export class MotorEstudioService {
 
 export function audible(p: PistaEstudio, haySolo: boolean): boolean {
   return !p.mute && (!haySolo || p.solo);
+}
+
+function esperar(ms: number) {
+  return new Promise(r => setTimeout(r, ms));
 }
 
 function rms(x: Float32Array): number {

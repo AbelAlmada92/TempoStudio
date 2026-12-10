@@ -11,8 +11,8 @@ import { PerfilService } from '../../../services/perfil.service';
   selector: 'app-avatar-perfil',
   standalone: false,
   template: `
-    <button type="button" class="avatar" routerLink="/tabs/perfil" aria-label="Perfil y ajustes"
-      appTip="Perfil, apariencia y cuenta" tipLado="abajo">
+    <button type="button" class="avatar" routerLink="/tabs/perfil" [attr.aria-label]="'Perfil y ajustes' | t"
+      [appTip]="'Perfil, apariencia y cuenta' | t" tipLado="abajo">
       @if (perfil()?.foto; as foto) {
         <img [src]="foto" alt="" />
       } @else {

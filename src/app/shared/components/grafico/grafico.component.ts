@@ -22,6 +22,8 @@ import {
   Tooltip,
 } from 'chart.js';
 
+import { numero } from '../../../i18n/i18n';
+
 Chart.register(BarController, BarElement, LineController, LineElement, PointElement, CategoryScale, LinearScale, Tooltip, Filler);
 
 export type TipoGrafico = 'barras' | 'barrasH' | 'linea';
@@ -88,7 +90,7 @@ export class GraficoComponent implements AfterViewInit, OnChanges, OnDestroy {
     const texto = color('--ion-text-color', '#111');
     const superficie = color('--ion-card-background', color('--ion-background-color', '#fff'));
     const horizontal = this.tipo === 'barrasH';
-    const fmt = (v: number) => `${v.toLocaleString('es', { maximumFractionDigits: this.decimales })}${this.sufijo}`;
+    const fmt = (v: number) => `${numero(v, this.decimales)}${this.sufijo}`;
     const tooltips = this.etiquetasTooltip ?? this.etiquetas;
     const referencia = this.referencia;
     const referenciaTexto = this.referenciaTexto;

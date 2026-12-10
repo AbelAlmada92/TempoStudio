@@ -4,14 +4,14 @@
       <ion-back-button defaultHref="/tabs/estudio" text=""></ion-back-button>
     </ion-buttons>
     <ion-title>
-      <button type="button" class="title-btn" (click)="renombrarProyecto()" appTip="Cambiar el nombre" tipLado="abajo">
-        {{ p()?.nombre ?? 'Proyecto' }}
+      <button type="button" class="title-btn" (click)="renombrarProyecto()" [appTip]="'Cambiar el nombre' | t" tipLado="abajo">
+        {{ p()?.nombre ?? ('Proyecto' | t) }}
       </button>
     </ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="exportar()" [disabled]="!p() || exportando() !== null" appTip="Descargar la mezcla en MP3 o WAV" tipLado="abajo">
+      <ion-button (click)="exportar()" [disabled]="!p() || exportando() !== null" [appTip]="'Descargar la mezcla en MP3 o WAV' | t" tipLado="abajo">
         <ion-icon slot="start" name="download-outline" aria-hidden="true"></ion-icon>
-        Exportar
+        {{ 'Exportar' | t }}
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
@@ -27,9 +27,9 @@
       @if (cargando()) {
         <div class="card"><ion-skeleton-text [animated]="true" style="height: 120px"></ion-skeleton-text></div>
       } @else {
-        <app-empty-state icon="help-circle-outline" fase="No encontrado" titulo="No encontramos este proyecto"
-          descripcion="Puede que se haya eliminado o que esté guardado en otro dispositivo." [items]="[]"></app-empty-state>
-        <ion-button expand="block" fill="outline" (click)="volver()">Volver al estudio</ion-button>
+        <app-empty-state icon="help-circle-outline" [fase]="'No encontrado' | t" [titulo]="'No encontramos este proyecto' | t"
+          [descripcion]="'Puede que se haya eliminado o que esté guardado en otro dispositivo.' | t" [items]="[]"></app-empty-state>
+        <ion-button expand="block" fill="outline" (click)="volver()">{{ 'Volver al estudio' | t }}</ion-button>
       }
     } @else {
       <!-- ================= Transporte ================= -->
@@ -38,32 +38,32 @@
           <span class="transport__clock">{{ reloj(pos()) }}</span>
           <span class="transport__bar">
             @if (enCuenta()) {
-              <strong class="count">Cuenta previa…</strong>
+              <strong class="count">{{ 'Cuenta previa…' | t }}</strong>
             } @else {
-              Compás {{ compasPulso() }}
+              {{ 'Compás {n}' | t: { n: compasPulso() } }}
             }
           </span>
         </div>
 
         <div class="transport__buttons">
-          <button type="button" class="tbtn" (click)="alInicio()" aria-label="Volver al inicio" appTip="Volver al inicio"
+          <button type="button" class="tbtn" (click)="alInicio()" [attr.aria-label]="'Volver al inicio' | t" [appTip]="'Volver al inicio' | t"
             [disabled]="motor.estado() === 'grabando'">
             <ion-icon name="play-skip-back" aria-hidden="true"></ion-icon>
           </button>
           <button type="button" class="tbtn tbtn--play" (click)="alternarPlay()"
-            [attr.aria-label]="motor.activo() ? 'Detener' : 'Reproducir'"
-            [appTip]="motor.activo() ? 'Detener' : 'Reproducir desde el cursor'">
+            [attr.aria-label]="motor.activo() ? ('Detener' | t) : ('Reproducir' | t)"
+            [appTip]="motor.activo() ? ('Detener' | t) : ('Reproducir desde el cursor' | t)">
             <ion-icon [name]="motor.activo() ? 'stop' : 'play'" aria-hidden="true"></ion-icon>
           </button>
           <button type="button" class="tbtn tbtn--rec" [class.is-on]="motor.estado() === 'grabando'" (click)="grabar()"
-            [attr.aria-label]="motor.estado() === 'grabando' ? 'Terminar la toma' : 'Grabar una pista nueva'"
-            [appTip]="motor.estado() === 'grabando' ? 'Terminar y guardar la toma' : 'Grabar una pista nueva sobre lo que suena'">
+            [attr.aria-label]="motor.estado() === 'grabando' ? ('Terminar la toma' | t) : ('Grabar una pista nueva' | t)"
+            [appTip]="motor.estado() === 'grabando' ? ('Terminar y guardar la toma' | t) : ('Grabar una pista nueva sobre lo que suena' | t)">
             <span class="rec-dot" aria-hidden="true"></span>
           </button>
         </div>
 
         @if (motor.estado() === 'grabando') {
-          <div class="meter" role="meter" aria-label="Nivel del micrófono" aria-valuemin="0" aria-valuemax="100"
+          <div class="meter" role="meter" [attr.aria-label]="'Nivel del micrófono' | t" aria-valuemin="0" aria-valuemax="100"
             [attr.aria-valuenow]="motor.nivelEntrada() * 100 | number: '1.0-0'">
             <ion-icon name="mic" aria-hidden="true"></ion-icon>
             <span class="meter__bar"><i [style.width.%]="motor.nivelEntrada() * 100" [class.is-hot]="motor.nivelEntrada() > 0.9"></i></span>
@@ -72,52 +72,52 @@
 
         <div class="transport__settings">
           <div class="mini">
-            <span class="mini__label">Tempo</span>
+            <span class="mini__label">{{ 'Tempo' | t }}</span>
             <div class="mini__stepper">
-              <button type="button" (click)="setBpm(-1)" [disabled]="motor.activo()" aria-label="Bajar tempo" appTip="−1 BPM">−</button>
+              <button type="button" (click)="setBpm(-1)" [disabled]="motor.activo()" [attr.aria-label]="'Bajar tempo' | t" [appTip]="'−1 BPM' | t">−</button>
               <strong>{{ pr.bpm }}</strong>
-              <button type="button" (click)="setBpm(1)" [disabled]="motor.activo()" aria-label="Subir tempo" appTip="+1 BPM">+</button>
+              <button type="button" (click)="setBpm(1)" [disabled]="motor.activo()" [attr.aria-label]="'Subir tempo' | t" [appTip]="'+1 BPM' | t">+</button>
             </div>
           </div>
           <div class="mini">
-            <span class="mini__label">Compás</span>
+            <span class="mini__label">{{ 'Compás' | t }}</span>
             <ion-segment class="mini__seg" [value]="pr.pulsos" (ionChange)="setPulsos($event)" [disabled]="motor.activo()">
               <ion-segment-button [value]="4"><ion-label>4/4</ion-label></ion-segment-button>
               <ion-segment-button [value]="3"><ion-label>3/4</ion-label></ion-segment-button>
             </ion-segment>
           </div>
           <div class="mini">
-            <span class="mini__label">Largo</span>
+            <span class="mini__label">{{ 'Largo' | t }}</span>
             <div class="mini__stepper">
-              <button type="button" (click)="setCompases(-1)" aria-label="Menos compases" appTip="Un compás menos">−</button>
+              <button type="button" (click)="setCompases(-1)" [attr.aria-label]="'Menos compases' | t" [appTip]="'Un compás menos' | t">−</button>
               <strong>{{ pr.compases }}</strong>
-              <button type="button" (click)="setCompases(1)" aria-label="Más compases" appTip="Un compás más">+</button>
+              <button type="button" (click)="setCompases(1)" [attr.aria-label]="'Más compases' | t" [appTip]="'Un compás más' | t">+</button>
             </div>
           </div>
         </div>
 
         <div class="chip-grid toggles">
           <button type="button" class="chip" [class.is-on]="pr.clicAlGrabar" (click)="alternarOpcion('clicAlGrabar')"
-            appTip="Escuchar un clic de metrónomo mientras grabás (no se exporta)">
-            <ion-icon name="pulse-outline" aria-hidden="true"></ion-icon> Clic al grabar
+            [appTip]="'Escuchar un clic de metrónomo mientras grabás (no se exporta)' | t">
+            <ion-icon name="pulse-outline" aria-hidden="true"></ion-icon> {{ 'Clic al grabar' | t }}
           </button>
           <button type="button" class="chip" [class.is-on]="pr.cuentaPrevia" (click)="alternarOpcion('cuentaPrevia')"
-            appTip="Un compás de clics antes de empezar a grabar">
-            <ion-icon name="timer-outline" aria-hidden="true"></ion-icon> Cuenta previa
+            [appTip]="'Un compás de clics antes de empezar a grabar' | t">
+            <ion-icon name="timer-outline" aria-hidden="true"></ion-icon> {{ 'Cuenta previa' | t }}
           </button>
         </div>
       </div>
 
       <p class="hint">
         <ion-icon name="headset-outline" aria-hidden="true"></ion-icon>
-        Usá auriculares al grabar para que el micrófono no capte las otras pistas.
+        {{ 'Usá auriculares al grabar para que el micrófono no capte las otras pistas.' | t }}
       </p>
 
       <!-- ================= Línea de tiempo ================= -->
       <div class="timeline">
-        <div #regla class="ruler" (click)="buscar($event, regla)" role="slider" aria-label="Posición"
+        <div #regla class="ruler" (click)="buscar($event, regla)" role="slider" [attr.aria-label]="'Posición' | t"
           [attr.aria-valuenow]="pos() | number: '1.0-1'" aria-valuemin="0" [attr.aria-valuemax]="duracion() | number: '1.0-1'"
-          appTip="Tocá para mover el cursor">
+          [appTip]="'Tocá para mover el cursor' | t">
           @for (m of marcasCompas(); track m.n) {
             <span class="ruler__mark" [style.left.%]="m.pct">{{ m.n }}</span>
           }
@@ -127,32 +127,32 @@
         <!-- Batería -->
         <div class="track drums" [class.is-off]="!pr.bateria.activa || pr.bateria.mute">
           <div class="track__head">
-            <span class="track__icon" aria-hidden="true">🥁</span>
-            <strong class="track__name">Batería</strong>
-            <ion-toggle aria-label="Activar batería" [checked]="pr.bateria.activa"
+            <span class="track__icon" aria-hidden="true"><ion-icon src="assets/icon/bateria.svg"></ion-icon></span>
+            <strong class="track__name">{{ 'Batería' | t }}</strong>
+            <ion-toggle [attr.aria-label]="'Activar batería' | t" [checked]="pr.bateria.activa"
               (ionChange)="setBateria({ activa: $event.detail.checked })"></ion-toggle>
             <button type="button" class="ms" [class.is-on]="pr.bateria.mute" (click)="setBateria({ mute: !pr.bateria.mute })"
-              aria-label="Silenciar batería" appTip="Silenciar (mute)">M</button>
+              [attr.aria-label]="'Silenciar batería' | t" [appTip]="'Silenciar (mute)' | t">M</button>
           </div>
           @if (pr.bateria.activa) {
             <div class="drums__row">
-              <ion-select class="drums__style" aria-label="Estilo" interface="popover" [value]="pr.bateria.estilo"
-                (ionChange)="setEstilo($event)" placeholder="Estilo">
+              <ion-select class="drums__style" [attr.aria-label]="'Estilo' | t" interface="popover" [value]="pr.bateria.estilo"
+                (ionChange)="setEstilo($event)" [placeholder]="'Estilo' | t">
                 @for (e of estilos; track e.id) {
-                  <ion-select-option [value]="e.id">{{ e.nombre }}</ion-select-option>
+                  <ion-select-option [value]="e.id">{{ e.nombre | t }}</ion-select-option>
                 }
                 @if (pr.bateria.estilo === 'personalizado') {
-                  <ion-select-option value="personalizado" disabled>Personalizado</ion-select-option>
+                  <ion-select-option value="personalizado" disabled>{{ 'Personalizado' | t }}</ion-select-option>
                 }
               </ion-select>
-              <ion-range class="vol" aria-label="Volumen de la batería" [min]="0" [max]="1.5" [step]="0.05"
+              <ion-range class="vol" [attr.aria-label]="'Volumen de la batería' | t" [min]="0" [max]="1.5" [step]="0.05"
                 [value]="pr.bateria.volumen" (ionInput)="setBateria({ volumen: +$any($event.detail.value) })">
                 <ion-icon slot="start" name="volume-low-outline" aria-hidden="true"></ion-icon>
               </ion-range>
               <ion-button size="small" fill="clear" (click)="editarRitmo.set(!editarRitmo())"
-                appTip="Encender o apagar golpes en la grilla">
+                [appTip]="'Encender o apagar golpes en la grilla' | t">
                 <ion-icon slot="start" [name]="editarRitmo() ? 'chevron-up' : 'grid-outline'" aria-hidden="true"></ion-icon>
-                {{ editarRitmo() ? 'Cerrar' : 'Editar ritmo' }}
+                {{ editarRitmo() ? ('Cerrar' | t) : ('Editar ritmo' | t) }}
               </ion-button>
             </div>
 
@@ -160,20 +160,20 @@
               <div class="grid-wrap">
                 <div class="grid" [style.--pasos]="pr.bateria.pasos">
                   @for (inst of instrumentos; track inst.id) {
-                    <span class="grid__label">{{ inst.corto }}</span>
+                    <span class="grid__label">{{ inst.corto | t }}</span>
                     @for (i of pasosIdx(); track i) {
                       @let v = pr.bateria.notas[inst.id][i];
                       <button type="button" class="cell" [class.is-on]="v === 1" [class.is-soft]="v === 0.5"
                         [class.is-beat]="i % 4 === 0" [class.is-now]="i === pasoActual()"
-                        [attr.aria-label]="inst.nombre + ', paso ' + (i + 1) + (v ? (v === 1 ? ', golpe' : ', suave') : ', apagado')"
+                        [attr.aria-label]="(v ? (v === 1 ? '{inst}, paso {n}, golpe' : '{inst}, paso {n}, suave') : '{inst}, paso {n}, apagado') | t: { inst: (inst.nombre | t), n: i + 1 }"
                         (click)="alternarPaso(inst.id, i)"></button>
                     }
                   }
                 </div>
               </div>
               <div class="grid-help">
-                <span>Tocá una casilla: golpe → suave → apagado. Cada columna es una semicorchea.</span>
-                <ion-button size="small" fill="clear" color="medium" (click)="limpiarRitmo()">Vaciar</ion-button>
+                <span>{{ 'Tocá una casilla: golpe → suave → apagado. Cada columna es una semicorchea.' | t }}</span>
+                <ion-button size="small" fill="clear" color="medium" (click)="limpiarRitmo()">{{ 'Vaciar' | t }}</ion-button>
               </div>
             }
           }
@@ -184,40 +184,44 @@
           <div class="track" [class.is-off]="!esAudible(x)" [style.--c]="x.color">
             <div class="track__head">
               <span class="track__dot" aria-hidden="true"></span>
-              <button type="button" class="track__name track__name--btn" (click)="abrirPista(x)" appTip="Ajustes de la pista">
+              <button type="button" class="track__name track__name--btn" (click)="abrirPista(x)" [appTip]="'Ajustes de la pista' | t">
                 {{ x.nombre }}
               </button>
               @if (x.semitonos || x.graves) {
-                <span class="badge" (click)="abrirPista(x)">{{ textoTono(x.semitonos) }}@if (x.graves) { · graves }</span>
+                <span class="badge" (click)="abrirPista(x)">{{ textoTono(x.semitonos) }}@if (x.graves) { · {{ 'graves' | t }} }</span>
               }
               <button type="button" class="ms" [class.is-on]="x.mute" (click)="cambiarPista(x.id, { mute: !x.mute })"
-                aria-label="Silenciar pista" appTip="Silenciar (mute)">M</button>
+                [attr.aria-label]="'Silenciar pista' | t" [appTip]="'Silenciar (mute)' | t">M</button>
               <button type="button" class="ms ms--solo" [class.is-on]="x.solo" (click)="cambiarPista(x.id, { solo: !x.solo })"
-                aria-label="Solo" appTip="Escuchar solo esta pista">S</button>
-              <ion-button fill="clear" size="small" (click)="abrirPista(x)" aria-label="Ajustes de la pista"
-                appTip="Tono, posición, nombre">
+                [attr.aria-label]="'Solo' | t" [appTip]="'Escuchar solo esta pista' | t">S</button>
+              <ion-button fill="clear" size="small" (click)="abrirPista(x)" [appAria]="'Ajustes de la pista' | t"
+                [appTip]="'Tono, posición, nombre' | t">
                 <ion-icon slot="icon-only" name="options-outline"></ion-icon>
               </ion-button>
             </div>
 
             <div #carril class="lane" (click)="buscar($event, carril)">
-              <svg class="wave" [ngStyle]="estiloOnda(x)" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+              <svg class="wave" [class.is-drag]="arrastre()?.id === x.id" [ngStyle]="estiloOnda(x)" viewBox="0 0 400 40"
+                preserveAspectRatio="none" aria-hidden="true" (pointerdown)="arrastrarOnda($event, x, carril)">
                 @for (v of x.picos; track $index) {
                   <rect [attr.x]="$index" [attr.y]="20 - v * 19" width="0.8" [attr.height]="v * 38 + 0.5"></rect>
                 }
               </svg>
+              @if (arrastre()?.id === x.id) {
+                <span class="lane__time">{{ 'Empieza en {t}' | t: { t: reloj(arrastre()!.inicio) } }}</span>
+              }
               @if (motor.procesando()?.pistaId === x.id) {
-                <span class="lane__busy">Cambiando tono… {{ motor.procesando()!.progreso * 100 | number: '1.0-0' }}%</span>
+                <span class="lane__busy">{{ 'Cambiando tono… {pct}%' | t: { pct: (motor.procesando()!.progreso * 100 | number: '1.0-0') } }}</span>
               }
               <span class="playhead" [style.left.%]="(pos() / (duracion() || 1)) * 100" aria-hidden="true"></span>
             </div>
 
             <div class="track__mix">
-              <ion-range class="vol" aria-label="Volumen" [min]="0" [max]="1.5" [step]="0.05" [value]="x.volumen"
+              <ion-range class="vol" [attr.aria-label]="'Volumen' | t" [min]="0" [max]="1.5" [step]="0.05" [value]="x.volumen"
                 (ionInput)="rango(x.id, 'volumen', $event)">
                 <ion-icon slot="start" name="volume-low-outline" aria-hidden="true"></ion-icon>
               </ion-range>
-              <ion-range class="pan" aria-label="Paneo" [min]="-1" [max]="1" [step]="0.1" [value]="x.pan"
+              <ion-range class="pan" [attr.aria-label]="'Paneo' | t" [min]="-1" [max]="1" [step]="0.1" [value]="x.pan"
                 (ionInput)="rango(x.id, 'pan', $event)">
                 <span slot="start" class="pan__lr">I</span>
                 <span slot="end" class="pan__lr">D</span>
@@ -231,26 +235,36 @@
       <div class="add">
         <ion-button expand="block" class="btn-rec" (click)="grabar()" [disabled]="motor.estado() === 'grabando'">
           <ion-icon slot="start" name="mic" aria-hidden="true"></ion-icon>
-          Grabar pista nueva
+          {{ 'Grabar pista nueva' | t }}
         </ion-button>
         <ion-button expand="block" fill="outline" (click)="elegirArchivo(archivo)" [disabled]="motor.activo()"
-          appTip="Sumar un audio que ya tenés (MP3, WAV, M4A…)">
+          [appTip]="'Sumar un audio que ya tenés (MP3, WAV, M4A…)' | t">
           <ion-icon slot="start" name="cloud-upload-outline" aria-hidden="true"></ion-icon>
-          Importar audio
+          {{ 'Importar audio' | t }}
         </ion-button>
         <input #archivo type="file" accept="audio/*" hidden (change)="importar($event)" />
       </div>
-      <p class="hint small">La toma empieza en el cursor ({{ reloj(cursor()) }}). Tocá la regla para moverlo.</p>
+      <p class="hint small">{{ 'La toma empieza en el cursor ({t}). Tocá la regla para moverlo.' | t: { t: reloj(cursor()) } }}</p>
 
       <!-- Ajustes de grabación -->
       <details class="card advanced">
-        <summary>Ajustes de grabación</summary>
+        <summary>{{ 'Ajustes de grabación' | t }}</summary>
         <p class="advanced__text">
-          <strong>Compensación de latencia: {{ pr.latenciaMs }} ms.</strong>
-          Si tus tomas quedan "atrasadas" respecto de la batería o las otras pistas, subí este valor; si quedan adelantadas, bajalo.
+          <strong>{{ 'Compensación de latencia: {n} ms.' | t: { n: pr.latenciaMs } }}</strong>
+          {{ 'Si tus tomas quedan "atrasadas" respecto de la batería o las otras pistas, subí este valor; si quedan adelantadas, bajalo.' | t }}
         </p>
-        <ion-range aria-label="Compensación de latencia" [min]="0" [max]="400" [step]="5" [value]="pr.latenciaMs"
+        <ion-range [attr.aria-label]="'Compensación de latencia' | t" [min]="0" [max]="400" [step]="5" [value]="pr.latenciaMs"
           (ionChange)="setLatencia($event)"></ion-range>
+        <ion-button expand="block" fill="outline" [disabled]="calibrando() || motor.activo()" (click)="calibrar()">
+          @if (calibrando()) {
+            <ion-spinner slot="start" name="crescent"></ion-spinner>
+            {{ 'Escuchando los clics…' | t }}
+          } @else {
+            <ion-icon slot="start" name="pulse-outline" aria-hidden="true"></ion-icon>
+            {{ 'Medir automáticamente' | t }}
+          }
+        </ion-button>
+        <p class="advanced__text">{{ 'Sacate los auriculares y subí el volumen: la app hace sonar 8 clics por el parlante y mide cuánto tardan en llegar al micrófono.' | t }}</p>
       </details>
     }
   </div>
@@ -265,59 +279,59 @@
           <ion-toolbar>
             <ion-title>{{ x.nombre }}</ion-title>
             <ion-buttons slot="end">
-              <ion-button (click)="cerrarPista()">Listo</ion-button>
+              <ion-button (click)="cerrarPista()">{{ 'Listo' | t }}</ion-button>
             </ion-buttons>
           </ion-toolbar>
         </ion-header>
         <ion-content class="ion-padding">
-          <h3 class="sheet-title">Tono</h3>
-          <p class="sheet-text">Transponé la toma sin cambiar su velocidad. Ej.: una guitarra una octava abajo suena como un bajo.</p>
+          <h3 class="sheet-title">{{ 'Tono' | t }}</h3>
+          <p class="sheet-text">{{ 'Transponé la toma sin cambiar su velocidad. Ej.: una guitarra una octava abajo suena como un bajo.' | t }}</p>
           <div class="chip-grid">
             @for (pt of presetsTono; track pt.nombre) {
               <button type="button" class="chip" [class.is-on]="t.semitonos === pt.semitonos && t.graves === pt.graves"
-                (click)="setTonoPendiente({ semitonos: pt.semitonos, graves: pt.graves })">{{ pt.nombre }}</button>
+                (click)="setTonoPendiente({ semitonos: pt.semitonos, graves: pt.graves })">{{ pt.nombre | t }}</button>
             }
           </div>
           <div class="semi">
-            <span>Semitonos</span>
+            <span>{{ 'Semitonos' | t }}</span>
             <strong>{{ t.semitonos > 0 ? '+' : '' }}{{ t.semitonos }}</strong>
           </div>
-          <ion-range aria-label="Semitonos" [min]="-12" [max]="12" [step]="1" [snaps]="true" [ticks]="true" [value]="t.semitonos"
+          <ion-range [attr.aria-label]="'Semitonos' | t" [min]="-12" [max]="12" [step]="1" [snaps]="true" [ticks]="true" [value]="t.semitonos"
             (ionInput)="setTonoPendiente({ semitonos: +$any($event.detail.value) })"></ion-range>
           <ion-toggle [checked]="t.graves" (ionChange)="setTonoPendiente({ graves: $event.detail.checked })" justify="space-between">
-            Filtro de graves (más redondo, tipo bajo)
+            {{ 'Filtro de graves (más redondo, tipo bajo)' | t }}
           </ion-toggle>
           @if (motor.procesando()?.pistaId === x.id) {
             <div class="busy">
               <ion-progress-bar [value]="motor.procesando()!.progreso"></ion-progress-bar>
               <span>{{ motor.procesando()!.progreso * 100 | number: '1.0-0' }}%</span>
-              <ion-button fill="clear" size="small" color="medium" (click)="cancelarTono()">Cancelar</ion-button>
+              <ion-button fill="clear" size="small" color="medium" (click)="cancelarTono()">{{ 'Cancelar' | t }}</ion-button>
             </div>
           } @else {
             <ion-button expand="block" class="btn-primary apply" [disabled]="!!motor.procesando() || (t.semitonos === x.semitonos && t.graves === x.graves)"
               (click)="aplicarTono()">
-              Aplicar tono
+              {{ 'Aplicar tono' | t }}
             </ion-button>
           }
 
-          <h3 class="sheet-title">Posición</h3>
-          <p class="sheet-text">Empieza en {{ reloj(x.inicioSeg) }}. Movela un poco si quedó corrida.</p>
+          <h3 class="sheet-title">{{ 'Posición' | t }}</h3>
+          <p class="sheet-text">{{ 'Empieza en {t}. Movela un poco si quedó corrida.' | t: { t: reloj(x.inicioSeg) } }}</p>
           <div class="nudges">
-            <ion-button size="small" fill="outline" (click)="nudge(x, -100)">−100 ms</ion-button>
-            <ion-button size="small" fill="outline" (click)="nudge(x, -10)">−10 ms</ion-button>
-            <ion-button size="small" fill="outline" (click)="nudge(x, 10)">+10 ms</ion-button>
-            <ion-button size="small" fill="outline" (click)="nudge(x, 100)">+100 ms</ion-button>
+            <ion-button size="small" fill="outline" (click)="nudge(x, -100)">{{ '−100 ms' | t }}</ion-button>
+            <ion-button size="small" fill="outline" (click)="nudge(x, -10)">{{ '−10 ms' | t }}</ion-button>
+            <ion-button size="small" fill="outline" (click)="nudge(x, 10)">{{ '+10 ms' | t }}</ion-button>
+            <ion-button size="small" fill="outline" (click)="nudge(x, 100)">{{ '+100 ms' | t }}</ion-button>
           </div>
 
-          <h3 class="sheet-title">Pista</h3>
+          <h3 class="sheet-title">{{ 'Pista' | t }}</h3>
           <ion-list class="app-list" lines="full">
             <ion-item button (click)="renombrarPista(x)">
               <ion-icon slot="start" name="create-outline" aria-hidden="true"></ion-icon>
-              <ion-label>Cambiar nombre</ion-label>
+              <ion-label>{{ 'Cambiar nombre' | t }}</ion-label>
             </ion-item>
             <ion-item button (click)="eliminarPista(x)">
               <ion-icon slot="start" name="trash-outline" color="danger" aria-hidden="true"></ion-icon>
-              <ion-label color="danger">Eliminar pista</ion-label>
+              <ion-label color="danger">{{ 'Eliminar pista' | t }}</ion-label>
             </ion-item>
           </ion-list>
         </ion-content>

@@ -63,8 +63,10 @@
     display: grid;
     place-items: center;
     font-size: 36px;
-    background: var(--app-hero-gradient);
-    box-shadow: 0 14px 30px rgba(var(--ion-color-primary-rgb), 0.35);
+    color: #fff;
+    background: var(--app-brand-gradient);
+    box-shadow: var(--app-glow);
+    animation: rebote 0.7s var(--app-ease) both;
   }
 
   h1 {
@@ -90,6 +92,13 @@
       display: flex;
       gap: 14px;
       align-items: flex-start;
+      animation: entrar 0.5s var(--app-ease) backwards;
+    }
+
+    @for $i from 1 through 7 {
+      li:nth-child(#{$i}) {
+        animation-delay: #{120 + $i * 60}ms;
+      }
     }
 
     ion-icon {
@@ -127,5 +136,27 @@
       font-size: 18px;
       flex-shrink: 0;
     }
+  }
+}
+
+@keyframes rebote {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-12deg);
+  }
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+/* En escritorio la barra va al costado: la pastilla se centra sobre el contenido. */
+@media (min-width: 992px) {
+  .live-pill {
+    left: calc(50% + 124px);
+    bottom: calc(24px + env(safe-area-inset-bottom));
   }
 }

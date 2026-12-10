@@ -4,12 +4,15 @@ import { AlertController } from '@ionic/angular';
 import { AuthService, firebaseConfigurado, mensajeErrorAuth } from '../../services/auth.service';
 import { NotificationService } from '../../services/notification.service';
 
+import { t } from '../../i18n/i18n';
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
   standalone: false,
 })
 export class LoginPage {
+  /** Barras del ecualizador decorativo. */
+  readonly barras = Array.from({ length: 16 });
   private auth = inject(AuthService);
   private router = inject(Router);
   private notify = inject(NotificationService);
@@ -40,13 +43,13 @@ export class LoginPage {
 
   async olvideMiClave() {
     const alert = await this.alerts.create({
-      header: 'Recuperar contraseña',
-      message: 'Te enviamos un email para crear una nueva.',
-      inputs: [{ name: 'email', type: 'email', placeholder: 'tu@email.com', value: this.email }],
+      header: t('Recuperar contraseña'),
+      message: t('Te enviamos un email para crear una nueva.'),
+      inputs: [{ name: 'email', type: 'email', placeholder: t('tu@email.com'), value: this.email }],
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: t('Cancelar'), role: 'cancel' },
         {
-          text: 'Enviar',
+          text: t('Enviar'),
           handler: async ({ email }) => {
             if (!email?.trim()) return false;
             try {

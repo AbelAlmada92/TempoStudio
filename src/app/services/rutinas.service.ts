@@ -8,9 +8,11 @@ import {
   collectionData,
   deleteDoc,
   doc,
+  getDoc,
   orderBy,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
 } from '@angular/fire/firestore';
 import { Observable, catchError, map, of, switchMap } from 'rxjs';
@@ -67,8 +69,15 @@ export class RutinasService {
     );
   }
 
-  eliminar(id: string) {
-    return this.run(() => deleteDoc(doc(this.firestore, `users/${this.uid()}/rutinas/${id}`)));
+  /** Borra la rutina y devuelve una función que la restaura tal cual (mismo id). */
+  async eliminar(id: string): Promise<() => Promise<void>> {
+    const ruta = `users/${this.uid()}/rutinas/${id}`;
+    const snap = await this.run(() => getDoc(doc(this.firestore, ruta)));
+    const datos = snap.data();
+    await this.run(() => deleteDoc(doc(this.firestore, ruta)));
+    return async () => {
+      if (datos) await this.run(() => setDoc(doc(this.firestore, ruta), datos));
+    };
   }
 
   private uid(): string {

@@ -2,22 +2,23 @@
   <ion-toolbar>
     <app-brand size="sm" slot="start" class="ion-padding-start"></app-brand>
     <ion-buttons slot="end">
-      <ion-button (click)="salir()">Salir</ion-button>
+      <ion-button (click)="salir()">{{ 'Salir' | t }}</ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="page-wrap">
-    <h1 class="auth__title" style="margin-top: 12px">Armemos tu perfil musical</h1>
+    <div class="steps" style="margin-top: 12px" role="img" [attr.aria-label]="'Paso {n} de {total}' | t: { n: 2, total: 2 }"><span class="is-on"></span><span class="is-on"></span></div>
+    <h1 class="auth__title">{{ 'Armemos tu perfil musical' | t }}</h1>
     <p class="auth__subtitle" style="margin-bottom: 0">
-      Paso 2 de 2 · Con esto personalizamos tus rutinas, el afinador y las sugerencias.
+      {{ 'Paso 2 de 2 · Con esto personalizamos tus rutinas, el afinador y las sugerencias.' | t }}
     </p>
 
     <app-perfil-form
       [valor]="inicial"
       [guardando]="guardando"
-      textoBoton="Empezar a practicar"
+      [textoBoton]="'Empezar a practicar' | t"
       (guardar)="guardar($event)">
     </app-perfil-form>
   </div>

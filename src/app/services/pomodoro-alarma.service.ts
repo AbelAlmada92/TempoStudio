@@ -4,6 +4,7 @@ import { FasePomodoro } from '../models/practica.model';
 import { NOMBRE_FASE, PomodoroService } from './pomodoro.service';
 import { SesionEnCursoService } from './sesion-en-curso.service';
 
+import { locale, t } from '../i18n/i18n';
 /** Máximo que insiste la alarma si nadie la confirma. */
 const INSISTIR_MAX_MS = 60_000;
 const PAUSA_ENTRE_ALARMAS_MS = 2500;
@@ -38,24 +39,26 @@ export class PomodoroAlarmaService {
     const minDescanso = siguiente === 'largo' ? c.descansoLargo : c.descansoCorto;
     const n = this.pomodoro.completados();
 
-    const header = finPractica ? '⏰ ¡Terminó el pomodoro!' : '🎵 ¡Se terminó el descanso!';
+    const header = finPractica ? t('¡Terminó el pomodoro!') : t('¡Se terminó el descanso!');
+    const fase = t(NOMBRE_FASE[siguiente]).toLocaleLowerCase(locale());
     const message = finPractica
-      ? `Llevás ${n} ${n === 1 ? 'pomodoro' : 'pomodoros'}. ` +
+      ? (n === 1 ? t('Llevás 1 pomodoro.') : t('Llevás {n} pomodoros.', { n })) +
+        ' ' +
         (autoIniciada
-          ? `Ya empezó tu ${NOMBRE_FASE[siguiente].toLowerCase()} de ${minDescanso} min: estirá y descansá el oído.`
-          : `Te toca un ${NOMBRE_FASE[siguiente].toLowerCase()} de ${minDescanso} min.`)
-      : `Hora de volver a practicar: ${c.trabajo} min de concentración.`;
+          ? t('Ya empezó tu {fase} de {min} min: estirá y descansá el oído.', { fase, min: minDescanso })
+          : t('Te toca un {fase} de {min} min.', { fase, min: minDescanso }))
+      : t('Hora de volver a practicar: {min} min de concentración.', { min: c.trabajo });
 
     const buttons = finPractica
       ? [
-          { text: 'Seguir practicando', role: 'seguir', handler: () => this.sesion.reanudar() },
+          { text: t('Seguir practicando'), role: 'seguir', handler: () => this.sesion.reanudar() },
           autoIniciada
-            ? { text: 'Entendido', role: 'cancel' }
-            : { text: 'Empezar descanso', role: 'descanso', handler: () => this.pomodoro.iniciar() },
+            ? { text: t('Entendido'), role: 'cancel' }
+            : { text: t('Empezar descanso'), role: 'descanso', handler: () => this.pomodoro.iniciar() },
         ]
       : [
-          { text: 'Más tarde', role: 'cancel' },
-          { text: 'Volver a practicar', role: 'practicar', handler: () => this.sesion.reanudar() },
+          { text: t('Más tarde'), role: 'cancel' },
+          { text: t('Volver a practicar'), role: 'practicar', handler: () => this.sesion.reanudar() },
         ];
 
     this.alerta = await this.alerts.create({
@@ -85,13 +88,13 @@ export class PomodoroAlarmaService {
   }
 
   private async avisoPrevio(fase: FasePomodoro) {
-    const t = await this.toasts.create({
-      message: fase === 'trabajo' ? 'Queda 1 minuto de práctica' : 'Queda 1 minuto de descanso',
+    const aviso = await this.toasts.create({
+      message: fase === 'trabajo' ? t('Queda 1 minuto de práctica') : t('Queda 1 minuto de descanso'),
       duration: 2500,
       position: 'top',
       icon: 'time-outline',
     });
-    await t.present();
+    await aviso.present();
   }
 
   private pararRepetir() {

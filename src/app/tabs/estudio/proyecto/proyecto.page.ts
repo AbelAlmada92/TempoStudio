@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ActionSheetController, AlertController, NavController } from '@ionic/angular';
 import { exportarArchivo } from '../../../services/estudio/exportar-archivo';
+import { vibrar } from '../../../services/haptica';
 import { MotorEstudioService, Toma, audible } from '../../../services/estudio/motor-estudio.service';
 import { ProyectosEstudioService } from '../../../services/estudio/proyectos-estudio.service';
 import { ESTILOS_BATERIA, INSTRUMENTOS_BATERIA, adaptarPasos, patronDeEstilo } from '../../../services/estudio/bateria';
@@ -9,6 +10,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { nuevoId } from '../../../services/biblioteca/piezas.service';
 import { FormatoMezcla, InstrumentoBateria, PasoBateria, PistaEstudio, ProyectoEstudio } from '../../../models/estudio.model';
 
+import { t } from '../../../i18n/i18n';
 const COLORES = ['#7c5cff', '#ff7a45', '#22b07d', '#2f8cff', '#e5487d', '#f5b400', '#14b8c4', '#9b6b4f'];
 
 /** Presets de tono para la hoja de ajustes de pista. */
@@ -134,13 +136,14 @@ export class ProyectoPage implements OnInit {
   async renombrarProyecto() {
     const p = this.p();
     if (!p) return;
-    const nombre = await this.pedirTexto('Nombre del proyecto', p.nombre);
+    const nombre = await this.pedirTexto(t('Nombre del proyecto'), p.nombre);
     if (nombre) this.cambiar(x => ({ ...x, nombre }));
   }
 
   // ---------- Transporte ----------
 
   async alternarPlay() {
+    vibrar();
     if (this.motor.estado() === 'grabando') return this.terminarToma();
     if (this.motor.activo()) {
       this.cursor.set(Math.max(0, this.motor.posicion()));
@@ -160,13 +163,18 @@ export class ProyectoPage implements OnInit {
   /** Tocar la regla o una pista mueve el cursor. */
   buscar(ev: MouseEvent, elemento: HTMLElement) {
     if (this.motor.estado() === 'grabando') return;
+    // El click que cierra un arrastre de la onda no mueve el cursor.
+    if (this.recienArrastrada) {
+      this.recienArrastrada = false;
+      return;
+    }
     const r = elemento.getBoundingClientRect();
     const f = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
-    const t = f * this.duracion();
+    const seg = f * this.duracion();
     const sonaba = this.motor.estado() === 'reproduciendo';
     this.motor.detener();
-    this.cursor.set(t);
-    if (sonaba) this.motor.reproducir(t);
+    this.cursor.set(seg);
+    if (sonaba) this.motor.reproducir(seg);
   }
 
   setBpm(delta: number) {
@@ -193,7 +201,31 @@ export class ProyectoPage implements OnInit {
 
   // ---------- Grabación ----------
 
+  readonly calibrando = signal(false);
+
+  /** Mide la latencia con el parlante y el micrófono, y la guarda en el proyecto. */
+  async calibrar() {
+    if (this.calibrando() || this.motor.estado() === 'grabando') return;
+    this.calibrando.set(true);
+    try {
+      const ms = await this.motor.calibrarLatencia();
+      if (ms == null) {
+        this.notify.error('No se escucharon bien los clics. Sacate los auriculares, subí el volumen y probá en un lugar más silencioso.');
+        return;
+      }
+      const valor = Math.min(400, Math.max(0, ms));
+      this.cambiar(p => ({ ...p, latenciaMs: valor }), false);
+      this.notify.ok(t('Latencia medida: {n} ms.', { n: valor }));
+    } catch (e) {
+      console.error(e);
+      this.notify.error('No se pudo usar el micrófono para medir la latencia.');
+    } finally {
+      this.calibrando.set(false);
+    }
+  }
+
   async grabar() {
+    vibrar(true);
     if (this.motor.estado() === 'grabando') return this.terminarToma();
     try {
       await this.motor.prepararMicrofono();
@@ -211,7 +243,7 @@ export class ProyectoPage implements OnInit {
       this.notify.info('La toma fue muy corta y no se guardó.');
       return;
     }
-    this.agregarPista(toma, `Pista ${(this.p()?.pistas.length ?? 0) + 1}`);
+    this.agregarPista(toma, t('Pista {n}', { n: (this.p()?.pistas.length ?? 0) + 1 }));
     this.notify.ok('¡Toma guardada!');
   }
 
@@ -245,8 +277,8 @@ export class ProyectoPage implements OnInit {
     const archivo = (ev.target as HTMLInputElement).files?.[0];
     if (!archivo) return;
     try {
-      const t = await this.motor.importar(archivo, this.cursor());
-      this.agregarPista(t, archivo.name.replace(/\.[^.]+$/, '').slice(0, 40));
+      const toma = await this.motor.importar(archivo, this.cursor());
+      this.agregarPista(toma, archivo.name.replace(/\.[^.]+$/, '').slice(0, 40));
       this.notify.ok('Audio importado.');
     } catch (e) {
       console.error(e);
@@ -293,20 +325,24 @@ export class ProyectoPage implements OnInit {
 
   async aplicarTono() {
     const x = this.pistaDeSheet();
-    const t = this.tonoPendiente();
-    if (!x || !t) return;
+    const tono = this.tonoPendiente();
+    if (!x || !tono) return;
     const sonaba = this.motor.activo();
     this.motor.detener();
     this.tonoCancelado = false;
-    const actualizada = { ...x, ...t };
+    const actualizada = { ...x, ...tono };
     const buf = await this.motor.buffer(actualizada);
     if (!buf) {
       if (this.tonoCancelado) this.notify.ok('Cambio de tono cancelado.');
       else this.notify.error('No se pudo cambiar el tono de esta pista.');
       return;
     }
-    this.cambiarPista(x.id, t);
-    this.notify.ok(t.semitonos ? `Tono cambiado ${t.semitonos > 0 ? '+' : ''}${t.semitonos} semitonos.` : 'Tono original.');
+    this.cambiarPista(x.id, tono);
+    this.notify.ok(
+      tono.semitonos
+        ? t('Tono cambiado {n} semitonos.', { n: `${tono.semitonos > 0 ? '+' : ''}${tono.semitonos}` })
+        : t('Tono original.')
+    );
     if (sonaba) this.motor.reproducir(this.cursor());
   }
 
@@ -320,37 +356,94 @@ export class ProyectoPage implements OnInit {
   }
 
   async renombrarPista(x: PistaEstudio) {
-    const nombre = await this.pedirTexto('Nombre de la pista', x.nombre);
+    const nombre = await this.pedirTexto(t('Nombre de la pista'), x.nombre);
     if (nombre) this.cambiarPista(x.id, { nombre });
   }
 
+  /** Saca la pista al instante; la grabación se borra recién si no se toca "Deshacer". */
   async eliminarPista(x: PistaEstudio) {
-    const a = await this.alerts.create({
-      header: 'Eliminar pista',
-      message: `¿Eliminar "${x.nombre}"? Se borra la grabación.`,
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        { text: 'Eliminar', role: 'confirm', cssClass: 'alert-danger' },
-      ],
-    });
-    await a.present();
-    if ((await a.onDidDismiss()).role !== 'confirm') return;
+    const indice = this.p()?.pistas.findIndex(y => y.id === x.id) ?? -1;
+    if (indice < 0) return;
     this.motor.detener();
     this.cerrarPista();
+    this.proyectos.protegerAudio(x.audioId, true);
     this.cambiar(p => ({ ...p, pistas: p.pistas.filter(y => y.id !== x.id) }));
-    this.proyectos.borrarAudios(x.audioId);
+
+    const deshacer = await this.notify.conDeshacer(t('Pista "{nombre}" eliminada.', { nombre: x.nombre }));
+    this.proyectos.protegerAudio(x.audioId, false);
+    if (deshacer && this.p()) {
+      this.cambiar(p => {
+        const pistas = [...p.pistas];
+        pistas.splice(Math.min(indice, pistas.length), 0, x);
+        return { ...p, pistas };
+      });
+      return;
+    }
+    if (!deshacer) this.proyectos.borrarAudios(x.audioId);
   }
 
   /** Barras de la forma de onda (posicionadas en el ancho total del proyecto). */
   estiloOnda(x: PistaEstudio) {
     const d = this.duracion() || 1;
-    return { left: `${(x.inicioSeg / d) * 100}%`, width: `${(x.duracionSeg / d) * 100}%` };
+    const a = this.arrastre();
+    const inicio = a?.id === x.id ? a.inicio : x.inicioSeg;
+    return { left: `${(inicio / d) * 100}%`, width: `${(x.duracionSeg / d) * 100}%` };
+  }
+
+  // ---------- Arrastrar la onda para mover la pista ----------
+
+  /** Pista que se está arrastrando y dónde quedaría (solo visual hasta soltar). */
+  readonly arrastre = signal<{ id: string; inicio: number } | null>(null);
+  private recienArrastrada = false;
+
+  arrastrarOnda(ev: PointerEvent, x: PistaEstudio, carril: HTMLElement) {
+    if (this.motor.estado() === 'grabando' || ev.button > 0) return;
+    const ancho = carril.getBoundingClientRect().width || 1;
+    const x0 = ev.clientX;
+    const inicio0 = x.inicioSeg;
+    const d = this.duracion() || 1;
+    let movio = false;
+    const el = ev.currentTarget as Element;
+    try {
+      el.setPointerCapture?.(ev.pointerId); // sigue el dedo aunque salga de la onda
+    } catch {
+      /* sin captura igual funciona mientras el dedo esté encima */
+    }
+
+    const mover = (e: PointerEvent) => {
+      const dx = e.clientX - x0;
+      if (!movio && Math.abs(dx) < 4) return; // un toque sin mover sigue siendo "ir a este punto"
+      movio = true;
+      // Pasos de 10 ms: suficiente precisión y evita valores con muchos decimales.
+      const inicio = Math.max(0, Math.round((inicio0 + (dx / ancho) * d) * 100) / 100);
+      this.arrastre.set({ id: x.id, inicio });
+    };
+    const soltar = () => {
+      el.removeEventListener('pointermove', mover as EventListener);
+      el.removeEventListener('pointerup', soltar);
+      el.removeEventListener('pointercancel', soltar);
+      const a = this.arrastre();
+      this.arrastre.set(null);
+      if (movio && a) {
+        this.recienArrastrada = true;
+        setTimeout(() => (this.recienArrastrada = false), 300);
+        if (a.inicio !== inicio0) {
+          const sonaba = this.motor.estado() === 'reproduciendo';
+          if (sonaba) this.motor.detener();
+          this.cambiarPista(x.id, { inicioSeg: a.inicio });
+          if (sonaba) this.motor.reproducir(this.cursor());
+        }
+      }
+    };
+    el.addEventListener('pointermove', mover as EventListener);
+    el.addEventListener('pointerup', soltar);
+    el.addEventListener('pointercancel', soltar);
   }
 
   textoTono(s: number) {
     if (!s) return 'Tono original';
-    if (s === -12) return '8va abajo';
-    if (s === 12) return '8va arriba';
+    if (s === -12) return t('8va abajo');
+    if (s === 12) return t('8va arriba');
     return `${s > 0 ? '+' : ''}${s} st`;
   }
 
@@ -403,12 +496,12 @@ export class ProyectoPage implements OnInit {
       return;
     }
     const sheet = await this.sheets.create({
-      header: 'Descargar la mezcla',
-      subHeader: 'Incluye las pistas audibles y la batería (el clic no se exporta).',
+      header: t('Descargar la mezcla'),
+      subHeader: t('Incluye las pistas audibles y la batería (el clic no se exporta).'),
       buttons: [
-        { text: 'MP3 (liviano, para compartir)', icon: 'musical-note-outline', data: 'mp3' },
-        { text: 'WAV (sin pérdida, para editar)', icon: 'document-outline', data: 'wav' },
-        { text: 'Cancelar', role: 'cancel', icon: 'close' },
+        { text: t('MP3 (liviano, para compartir)'), icon: 'musical-note-outline', data: 'mp3' },
+        { text: t('WAV (sin pérdida, para editar)'), icon: 'document-outline', data: 'wav' },
+        { text: t('Cancelar'), role: 'cancel', icon: 'close' },
       ],
     });
     await sheet.present();
@@ -419,7 +512,7 @@ export class ProyectoPage implements OnInit {
     this.exportando.set(0);
     try {
       const blob = await this.motor.mezclar(p, data, f => this.exportando.set(f));
-      const res = await exportarArchivo(blob, `${nombreArchivo(p.nombre)}.${data}`, `Mezcla de ${p.nombre}`);
+      const res = await exportarArchivo(blob, `${nombreArchivo(p.nombre)}.${data}`, t('Mezcla de {nombre}', { nombre: p.nombre }));
       if (res === 'descargado') this.notify.ok('Mezcla descargada.');
       else if (res === 'compartido') this.notify.ok('Mezcla lista.');
     } catch (e) {
@@ -443,7 +536,7 @@ export class ProyectoPage implements OnInit {
     const a = await this.alerts.create({
       header,
       inputs: [{ name: 'v', value: valor, attributes: { maxlength: 60 } }],
-      buttons: [{ text: 'Cancelar', role: 'cancel' }, { text: 'Guardar', role: 'ok' }],
+      buttons: [{ text: t('Cancelar'), role: 'cancel' }, { text: t('Guardar'), role: 'ok' }],
     });
     await a.present();
     const { role, data } = await a.onDidDismiss<{ values: { v: string } }>();

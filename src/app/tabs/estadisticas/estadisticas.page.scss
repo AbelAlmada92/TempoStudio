@@ -9,6 +9,29 @@
   }
 }
 
+/* ---------- Esqueleto mientras carga (misma forma que el contenido) ---------- */
+.skel {
+  ion-skeleton-text {
+    margin: 0;
+  }
+
+  &__hero {
+    height: 150px;
+    border-radius: var(--app-radius-lg);
+    margin-bottom: 12px !important;
+  }
+
+  &__kpi {
+    height: 84px;
+    border-radius: 14px;
+  }
+
+  &__chart {
+    height: 200px;
+    border-radius: 10px;
+  }
+}
+
 /* ---------- Número principal ---------- */
 .hero {
   display: flex;
@@ -79,7 +102,15 @@
   min-width: 0;
 
   &__icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-bottom: 4px;
+    border-radius: 10px;
     font-size: 18px;
+    color: var(--ion-color-primary);
+    background: rgba(var(--ion-color-primary-rgb), 0.14);
   }
 
   strong {

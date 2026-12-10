@@ -9,15 +9,15 @@ import { ModalController } from '@ionic/angular';
     <ion-header class="ion-no-border">
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-button (click)="cerrar()">Cancelar</ion-button>
+          <ion-button (click)="cerrar()">{{ 'Cancelar' | t }}</ion-button>
         </ion-buttons>
-        <ion-title>Sacar foto</ion-title>
+        <ion-title>{{ 'Sacar foto' | t }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       <div class="viewer" [class.is-mirror]="frontal()">
         @if (foto()) {
-          <img [src]="foto()" alt="Vista previa de la foto" />
+          <img [src]="foto()" [alt]="'Vista previa de la foto' | t" />
         }
         <video #video [hidden]="!!foto()" autoplay playsinline muted></video>
         <div class="viewer__mask" aria-hidden="true"></div>
@@ -25,7 +25,7 @@ import { ModalController } from '@ionic/angular';
           <div class="viewer__error">
             <ion-icon name="videocam-off-outline" aria-hidden="true"></ion-icon>
             <p>{{ error() }}</p>
-            <ion-button size="small" fill="outline" (click)="usarArchivo()">Elegir una imagen</ion-button>
+            <ion-button size="small" fill="outline" (click)="usarArchivo()">{{ 'Elegir una imagen' | t }}</ion-button>
           </div>
         }
       </div>
@@ -33,10 +33,10 @@ import { ModalController } from '@ionic/angular';
       @if (!foto()) {
         <div class="bar">
           <span class="bar__side"></span>
-          <button type="button" class="shutter" [disabled]="!listo()" (click)="capturar()" aria-label="Sacar foto"
-            appTip="Sacar foto"></button>
+          <button type="button" class="shutter" [disabled]="!listo()" (click)="capturar()" [attr.aria-label]="'Sacar foto' | t"
+            [appTip]="'Sacar foto' | t"></button>
           @if (variasCamaras()) {
-            <ion-button class="bar__side" fill="clear" (click)="girar()" aria-label="Cambiar de cámara" appTip="Cambiar de cámara">
+            <ion-button class="bar__side" fill="clear" (click)="girar()" [appAria]="'Cambiar de cámara' | t" [appTip]="'Cambiar de cámara' | t">
               <ion-icon slot="icon-only" name="camera-reverse-outline"></ion-icon>
             </ion-button>
           } @else {
@@ -46,10 +46,10 @@ import { ModalController } from '@ionic/angular';
       } @else {
         <div class="actions">
           <ion-button fill="outline" (click)="repetir()">
-            <ion-icon slot="start" name="refresh" aria-hidden="true"></ion-icon>Repetir
+            <ion-icon slot="start" name="refresh" aria-hidden="true"></ion-icon>{{ 'Repetir' | t }}
           </ion-button>
           <ion-button class="btn-primary" (click)="usar()">
-            <ion-icon slot="start" name="checkmark" aria-hidden="true"></ion-icon>Usar foto
+            <ion-icon slot="start" name="checkmark" aria-hidden="true"></ion-icon>{{ 'Usar foto' | t }}
           </ion-button>
         </div>
       }

@@ -71,3 +71,5 @@ Thumbs.db
 
 #Claude
 .Claude
+# Tests compilados
+/.tests-out

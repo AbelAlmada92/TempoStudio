@@ -269,3 +269,55 @@ export async function codificarMp3(
   progreso?.(1);
   return new Blob(partes as BlobPart[], { type: 'audio/mpeg' });
 }
+
+// ---------------------------------------------------------------------------
+// Calibración de latencia
+// ---------------------------------------------------------------------------
+
+/**
+ * Para cada clic busca, en los 400 ms siguientes, el primer momento en que la señal supera
+ * con claridad el ruido de fondo. Usa la mediana para descartar golpes o ruidos sueltos.
+ */
+export function medirRetardo(trozos: { t: number; d: Float32Array }[], tiempos: number[], sr: number): number | null {
+  if (!trozos.length) return null;
+  const total = trozos.reduce((n, c) => n + c.d.length, 0);
+  const x = new Float32Array(total);
+  let o = 0;
+  for (const c of trozos) {
+    x.set(c.d, o);
+    o += c.d.length;
+  }
+  const inicio = trozos[0].t;
+
+  const retardos: number[] = [];
+  for (const tc of tiempos) {
+    const i0 = Math.round((tc - inicio) * sr);
+    const ruidoDesde = Math.max(0, i0 - Math.round(0.1 * sr));
+    if (i0 <= ruidoDesde || i0 >= x.length) continue;
+    const ruido = rmsDe(x.subarray(ruidoDesde, i0));
+    const fin = Math.min(x.length, i0 + Math.round(0.4 * sr));
+    let pico = 0;
+    for (let i = i0; i < fin; i++) pico = Math.max(pico, Math.abs(x[i]));
+    if (pico < 0.01 || pico < ruido * 6) continue; // no se escuchó el clic
+    const umbral = ruido + (pico - ruido) * 0.3;
+    for (let i = i0; i < fin; i++) {
+      if (Math.abs(x[i]) >= umbral) {
+        retardos.push((i - i0) / sr);
+        break;
+      }
+    }
+  }
+  if (retardos.length < Math.ceil(tiempos.length / 2)) return null;
+  retardos.sort((a, b) => a - b);
+  const mediana = retardos[Math.floor(retardos.length / 2)];
+  // Si los clics llegaron con tiempos muy distintos, la medida no es confiable.
+  const cercanos = retardos.filter(r => Math.abs(r - mediana) < 0.015).length;
+  if (cercanos < Math.ceil(retardos.length * 0.6)) return null;
+  return Math.round(mediana * 1000);
+}
+
+function rmsDe(x: Float32Array): number {
+  let s = 0;
+  for (let i = 0; i < x.length; i++) s += x[i] * x[i];
+  return Math.sqrt(s / Math.max(1, x.length));
+}

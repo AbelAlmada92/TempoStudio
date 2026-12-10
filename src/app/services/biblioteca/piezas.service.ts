@@ -8,10 +8,12 @@ import {
   collectionData,
   deleteDoc,
   doc,
+  getDoc,
   increment,
   orderBy,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
   FieldValue,
 } from '@angular/fire/firestore';
@@ -20,6 +22,12 @@ import { Pieza, ResultadoCancion } from '../../models/biblioteca.model';
 import { ArchivosLocalesService } from './archivos-locales.service';
 
 /** Biblioteca del usuario: users/{uid}/piezas (sincronizada en tiempo real). */
+/** Un borrado que todavía se puede revertir. */
+export interface Borrado {
+  deshacer(): Promise<void>;
+  confirmar(): Promise<void>;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PiezasService {
   private firestore = inject(Firestore);
@@ -91,11 +99,23 @@ export class PiezasService {
     );
   }
 
-  /** Borra la pieza y sus PDFs del dispositivo. */
-  async eliminar(p: Pieza) {
-    if (!p.id) return;
-    await this.run(() => deleteDoc(doc(this.firestore, `users/${this.uid()}/piezas/${p.id}`)));
-    await Promise.all(p.pdfs.map(f => this.archivos.eliminar(f.id).catch(() => undefined)));
+  /**
+   * Borra la pieza. Devuelve cómo deshacerlo: `deshacer()` la vuelve a crear igual (mismo id,
+   * así no se pierden sesiones vinculadas) y `confirmar()` borra recién ahí sus PDFs del dispositivo.
+   */
+  async eliminar(p: Pieza): Promise<Borrado> {
+    const ruta = `users/${this.uid()}/piezas/${p.id}`;
+    const snap = await this.run(() => getDoc(doc(this.firestore, ruta)));
+    const datos = snap.data();
+    await this.run(() => deleteDoc(doc(this.firestore, ruta)));
+    return {
+      deshacer: async () => {
+        if (datos) await this.run(() => setDoc(doc(this.firestore, ruta), datos));
+      },
+      confirmar: async () => {
+        await Promise.all(p.pdfs.map(f => this.archivos.eliminar(f.id).catch(() => undefined)));
+      },
+    };
   }
 
   /** Suma una sesión de práctica a la pieza (se llama al guardar una sesión vinculada). */

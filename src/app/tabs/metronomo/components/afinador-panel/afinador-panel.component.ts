@@ -3,7 +3,7 @@ import { AfinadorService } from '../../../../services/audio/afinador.service';
 import { AudioContextService } from '../../../../services/audio/audio-context.service';
 import { PerfilService } from '../../../../services/perfil.service';
 import { AFINACIONES, Afinacion, midiAFrecuencia, nombreMidi, notaAMidi } from '../../../../data/afinaciones';
-import { INSTRUMENTOS, nombreDe } from '../../../../data/catalogos';
+import { INSTRUMENTOS } from '../../../../data/catalogos';
 
 const CROMATICO = 'cromatico';
 /** Margen (en cents) para considerar la nota afinada. */
@@ -31,7 +31,7 @@ export class AfinadorPanelComponent implements OnInit, OnDestroy {
   /** Instrumentos que tienen afinaciones predefinidas + modo cromático. */
   readonly instrumentos = [
     { id: CROMATICO, nombre: 'Cromático (cualquier instrumento)' },
-    ...Object.keys(AFINACIONES).map(id => ({ id, nombre: nombreDe(INSTRUMENTOS, id) })),
+    ...Object.keys(AFINACIONES).map(id => ({ id, nombre: INSTRUMENTOS.find(o => o.id === id)?.nombre ?? id })),
   ];
 
   readonly instrumento = signal<string>(CROMATICO);

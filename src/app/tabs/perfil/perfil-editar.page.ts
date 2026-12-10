@@ -14,7 +14,7 @@ import { DatosPerfil } from '../../models/perfil.model';
         <ion-buttons slot="start">
           <ion-back-button defaultHref="/tabs/perfil" text=""></ion-back-button>
         </ion-buttons>
-        <ion-title>Editar perfil</ion-title>
+        <ion-title>{{ 'Editar perfil' | t }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content>
@@ -22,7 +22,7 @@ import { DatosPerfil } from '../../models/perfil.model';
         <app-perfil-form
           [valor]="perfiles.perfil$ | async"
           [guardando]="guardando"
-          textoBoton="Guardar cambios"
+          [textoBoton]="'Guardar cambios' | t"
           (guardar)="guardar($event)">
         </app-perfil-form>
       </div>

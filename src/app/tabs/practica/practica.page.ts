@@ -10,9 +10,6 @@ import { SesionEnCursoService } from '../../services/sesion-en-curso.service';
 import { PomodoroService } from '../../services/pomodoro.service';
 import { Rutina, Sesion, SonidoAlarma } from '../../models/practica.model';
 import {
-  DIAS_CORTOS,
-  DIAS_LARGOS,
-  MESES,
   claveDia,
   diaSemana,
   diasEnMes,
@@ -23,6 +20,7 @@ import {
   sumarDias,
 } from '../../utils/fechas';
 
+import { diasAbreviados, diasCortos, fecha, locale, meses, t } from '../../i18n/i18n';
 type Modo = 'semana' | 'mes';
 
 interface Celda {
@@ -35,7 +33,6 @@ interface Celda {
   minutos: number;
 }
 
-const TEXTO_TIPO = { diaria: 'Todos los días', semanal: 'Semanal', mensual: 'Mensual' };
 
 @Component({
   selector: 'app-practica',
@@ -52,7 +49,9 @@ export class PracticaPage {
   readonly pomodoro = inject(PomodoroService);
   readonly perfil$ = inject(PerfilService).perfil$;
 
-  readonly diasCortos = DIAS_CORTOS;
+  get diasCortos() {
+    return diasCortos();
+  }
   readonly duracion = duracionTexto;
   readonly minutosRutina = minutosRutina;
 
@@ -119,21 +118,22 @@ export class PracticaPage {
 
   readonly tituloPeriodo = computed(() => {
     const ref = this.referencia();
-    if (this.modo() === 'mes') return `${MESES[ref.getMonth()]} ${ref.getFullYear()}`;
+    if (this.modo() === 'mes') return `${meses()[ref.getMonth()]} ${ref.getFullYear()}`;
     const ini = inicioSemana(ref);
     const fin = sumarDias(ini, 6);
-    const mismoMes = ini.getMonth() === fin.getMonth();
-    return mismoMes
-      ? `${ini.getDate()} – ${fin.getDate()} de ${MESES[fin.getMonth()].toLowerCase()}`
-      : `${ini.getDate()} ${MESES[ini.getMonth()].slice(0, 3).toLowerCase()} – ${fin.getDate()} ${MESES[fin.getMonth()].slice(0, 3).toLowerCase()}`;
+    // Rango con el formato del idioma ("7–13 de diciembre", "Nov 30 – Dec 6"…). Dentro de un mismo mes va
+    // el nombre completo: en es-AR el abreviado sale como "07 – 13 de 12".
+    const month = ini.getMonth() === fin.getMonth() ? 'long' : 'short';
+    return new Intl.DateTimeFormat(locale(), { day: 'numeric', month }).formatRange(ini, fin);
   });
 
   readonly tituloDia = computed(() => {
     const d = this.seleccionado();
     const hoy = new Date();
-    const nombre = `${DIAS_LARGOS[diaSemana(d)]} ${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()}`;
-    if (mismoDia(d, hoy)) return `Hoy · ${nombre}`;
-    if (mismoDia(d, sumarDias(hoy, 1))) return `Mañana · ${nombre}`;
+    const n = fecha(d, { weekday: 'long', day: 'numeric', month: 'long' });
+    const nombre = n.charAt(0).toLocaleUpperCase(locale()) + n.slice(1);
+    if (mismoDia(d, hoy)) return `${t('Hoy')} · ${nombre}`;
+    if (mismoDia(d, sumarDias(hoy, 1))) return `${t('Mañana')} · ${nombre}`;
     return nombre;
   });
 
@@ -184,13 +184,14 @@ export class PracticaPage {
   // ---------- Rutinas y sesiones ----------
 
   textoRutina(r: Rutina): string {
-    if (r.tipo === 'diaria') return TEXTO_TIPO.diaria;
-    if (r.tipo === 'semanal') return r.dias.map(d => DIAS_LARGOS[d].slice(0, 3)).join(' · ') || 'Sin días';
-    return r.dias.length ? `Días ${r.dias.join(', ')} de cada mes` : 'Sin días';
+    if (r.tipo === 'diaria') return t('Todos los días');
+    const abreviados = diasAbreviados();
+    if (r.tipo === 'semanal') return r.dias.map(d => abreviados[d]).join(' · ') || t('Sin días');
+    return r.dias.length ? t('Días {dias} de cada mes', { dias: r.dias.join(', ') }) : t('Sin días');
   }
 
   hora(ms: number): string {
-    return new Date(ms).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    return fecha(ms, { hour: '2-digit', minute: '2-digit' });
   }
 
   editar(r: Rutina) {
@@ -205,18 +206,18 @@ export class PracticaPage {
   async empezar(rutina: Rutina | null) {
     if (this.sesionEnCurso.activa()) {
       const alerta = await this.alerts.create({
-        header: 'Ya hay una sesión en curso',
-        message: 'Terminala o descartala antes de empezar otra.',
+        header: t('Ya hay una sesión en curso'),
+        message: t('Terminala o descartala antes de empezar otra.'),
         buttons: [
-          { text: 'Cancelar', role: 'cancel' },
-          { text: 'Ver sesión', handler: () => this.router.navigate(['/tabs/practica/sesion']) },
+          { text: t('Cancelar'), role: 'cancel' },
+          { text: t('Ver sesión'), handler: () => this.router.navigate(['/tabs/practica/sesion']) },
         ],
       });
       return alerta.present();
     }
     const c = this.pomodoro.config();
     const alerta = await this.alerts.create({
-      header: rutina ? rutina.nombre : 'Práctica libre',
+      header: rutina ? rutina.nombre : t('Práctica libre'),
       message: rutina ? `${rutina.bloques.length} bloques · ${duracionTexto(minutosRutina(rutina))}` : 'Cronometrá tu práctica sin bloques fijos.',
       inputs: [
         {
@@ -227,9 +228,9 @@ export class PracticaPage {
         },
       ],
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: t('Cancelar'), role: 'cancel' },
         {
-          text: 'Empezar',
+          text: t('Empezar'),
           handler: (valores: string[]) => {
             const usar = valores.includes('pomodoro');
             this.setUsarPomodoro(usar);
@@ -255,7 +256,7 @@ export class PracticaPage {
   }
 
   nombreAlarma(id: SonidoAlarma) {
-    return { marimba: 'marimba', campana: 'campana', digital: 'despertador', gong: 'gong', ninguno: 'sin sonido' }[id];
+    return t({ marimba: 'marimba', campana: 'campana', digital: 'despertador', gong: 'gong', ninguno: 'sin sonido' }[id]);
   }
 
 }

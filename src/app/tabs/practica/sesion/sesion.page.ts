@@ -6,6 +6,9 @@ import { MetronomoService } from '../../../services/audio/metronomo.service';
 import { NotificationService } from '../../../services/notification.service';
 import { duracionTexto, reloj } from '../../../utils/fechas';
 
+import { vibrar } from '../../../services/haptica';
+
+import { t } from '../../../i18n/i18n';
 @Component({
   selector: 'app-sesion',
   templateUrl: './sesion.page.html',
@@ -13,6 +16,7 @@ import { duracionTexto, reloj } from '../../../utils/fechas';
   standalone: false,
 })
 export class SesionPage {
+  readonly vibrar = vibrar;
   readonly s = inject(SesionEnCursoService);
   readonly pomodoro = inject(PomodoroService);
   readonly metronomo = inject(MetronomoService);
@@ -46,11 +50,11 @@ export class SesionPage {
 
   async terminar() {
     const alerta = await this.alerts.create({
-      header: 'Terminar sesión',
-      message: `Llevás ${duracionTexto(this.s.totalSeg() / 60)} de práctica. ¿Terminar ahora?`,
+      header: t('Terminar sesión'),
+      message: t('Llevás {tiempo} de práctica. ¿Terminar ahora?', { tiempo: duracionTexto(this.s.totalSeg() / 60) }),
       buttons: [
-        { text: 'Seguir', role: 'cancel' },
-        { text: 'Terminar', handler: () => this.s.terminar() },
+        { text: t('Seguir'), role: 'cancel' },
+        { text: t('Terminar'), handler: () => this.s.terminar() },
       ],
     });
     await alerta.present();
@@ -73,12 +77,12 @@ export class SesionPage {
 
   async descartar() {
     const alerta = await this.alerts.create({
-      header: 'Descartar sesión',
-      message: 'No se va a registrar este tiempo de práctica.',
+      header: t('Descartar sesión'),
+      message: t('No se va a registrar este tiempo de práctica.'),
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: t('Cancelar'), role: 'cancel' },
         {
-          text: 'Descartar',
+          text: t('Descartar'),
           role: 'destructive',
           handler: () => {
             this.s.descartar();

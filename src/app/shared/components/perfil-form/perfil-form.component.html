@@ -1,8 +1,8 @@
 <form (ngSubmit)="enviar()" novalidate>
-  <h3 class="section-title">Sobre vos</h3>
+  <h3 class="section-title">{{ 'Sobre vos' | t }}</h3>
   <div class="card fields">
     <ion-input
-      label="Nombre"
+      [label]="'Nombre' | t"
       labelPlacement="floating"
       fill="outline"
       name="nombre"
@@ -10,11 +10,11 @@
       autocomplete="given-name"
       [class.ion-invalid]="intentoEnviar && errores.nombre"
       [class.ion-touched]="intentoEnviar"
-      errorText="Ingresá tu nombre"
+      [errorText]="'Ingresá tu nombre' | t"
       required>
     </ion-input>
     <ion-input
-      label="Apellido (opcional)"
+      [label]="'Apellido (opcional)' | t"
       labelPlacement="floating"
       fill="outline"
       name="apellido"
@@ -23,10 +23,10 @@
     </ion-input>
   </div>
 
-  <h3 class="section-title">Tu instrumento</h3>
+  <h3 class="section-title">{{ 'Tu instrumento' | t }}</h3>
   <div class="card fields">
     <ion-select
-      label="Instrumento principal"
+      [label]="'Instrumento principal' | t"
       labelPlacement="floating"
       fill="outline"
       interface="popover"
@@ -36,14 +36,14 @@
       [class.ion-invalid]="intentoEnviar && errores.instrumento"
       [class.ion-touched]="intentoEnviar">
       @for (i of instrumentos; track i.id) {
-        <ion-select-option [value]="i.id">{{ i.nombre }}</ion-select-option>
+        <ion-select-option [value]="i.id">{{ i.nombre | t }}</ion-select-option>
       }
     </ion-select>
     @if (intentoEnviar && errores.instrumento) {
-      <p class="error">Elegí tu instrumento principal</p>
+      <p class="error">{{ 'Elegí tu instrumento principal' | t }}</p>
     }
 
-    <p class="label">¿Tocás otros? <span>(opcional)</span></p>
+    <p class="label">{{ '¿Tocás otros?' | t }} <span>{{ '(opcional)' | t }}</span></p>
     <div class="chip-grid">
       @for (i of otrosInstrumentos; track i.id) {
         <button
@@ -52,12 +52,12 @@
           [class.is-on]="datos.instrumentos.includes(i.id)"
           [attr.aria-pressed]="datos.instrumentos.includes(i.id)"
           (click)="alternar(datos.instrumentos, i.id)">
-          {{ i.nombre }}
+          {{ i.nombre | t }}
         </button>
       }
     </div>
 
-    <p class="label">Nivel</p>
+    <p class="label">{{ 'Nivel' | t }}</p>
     <div class="chip-grid">
       @for (n of niveles; track n.id) {
         <button
@@ -66,13 +66,13 @@
           [class.is-on]="datos.nivel === n.id"
           [attr.aria-pressed]="datos.nivel === n.id"
           (click)="setNivel(n.id)">
-          {{ n.nombre }}
+          {{ n.nombre | t }}
         </button>
       }
     </div>
   </div>
 
-  <h3 class="section-title">Estilos que te interesan</h3>
+  <h3 class="section-title">{{ 'Estilos que te interesan' | t }}</h3>
   <div class="card">
     <div class="chip-grid">
       @for (e of estilos; track e.id) {
@@ -85,23 +85,23 @@
           @if (datos.estilos.includes(e.id)) {
             <ion-icon name="checkmark" aria-hidden="true"></ion-icon>
           }
-          {{ e.nombre }}
+          {{ e.nombre | t }}
         </button>
       }
     </div>
     @if (intentoEnviar && errores.estilos) {
-      <p class="error">Elegí al menos un estilo</p>
+      <p class="error">{{ 'Elegí al menos un estilo' | t }}</p>
     }
   </div>
 
-  <h3 class="section-title">Objetivo de práctica</h3>
+  <h3 class="section-title">{{ 'Objetivo de práctica' | t }}</h3>
   <div class="card">
     <div class="goal">
       <strong>{{ objetivoTexto }}</strong>
     </div>
     <ion-range
       name="objetivo"
-      aria-label="Minutos de práctica por semana"
+      [attr.aria-label]="'Minutos de práctica por semana' | t"
       [min]="60"
       [max]="1260"
       [step]="30"

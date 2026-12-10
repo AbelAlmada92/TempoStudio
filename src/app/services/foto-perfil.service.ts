@@ -4,6 +4,7 @@ import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { ModalController } from '@ionic/angular';
 import { CamaraModalComponent } from '../shared/components/camara-modal/camara-modal.component';
 
+import { t } from '../i18n/i18n';
 /** Lado de la foto guardada (cuadrada). 320 px en JPEG ≈ 20–40 KB. */
 const LADO = 320;
 const CALIDAD = 0.82;
@@ -38,7 +39,7 @@ export class FotoPerfilService {
         width: 800,
         allowEditing: true,
         correctOrientation: true,
-        promptLabelHeader: 'Foto de perfil',
+        promptLabelHeader: t('Foto de perfil'),
       });
       return foto.dataUrl ?? null;
     } catch (e) {

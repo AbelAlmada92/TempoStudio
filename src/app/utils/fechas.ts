@@ -1,12 +1,5 @@
 /** Utilidades de fechas (semana de lunes a domingo, hora local). */
 
-export const DIAS_CORTOS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-export const DIAS_LARGOS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-export const MESES = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-];
-
 /** 0 = lunes … 6 = domingo */
 export function diaSemana(d: Date): number {
   return (d.getDay() + 6) % 7;

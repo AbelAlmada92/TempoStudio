@@ -1,5 +1,6 @@
 import { Nivel } from '../models/perfil.model';
 
+import { t } from '../i18n/i18n';
 export interface Opcion {
   id: string;
   nombre: string;
@@ -75,5 +76,6 @@ export const ACENTOS: Acento[] = [
 export const ACENTO_POR_DEFECTO = 'violeta';
 
 export function nombreDe(lista: Opcion[], id: string): string {
-  return lista.find(o => o.id === id)?.nombre ?? id;
+  const nombre = lista.find(o => o.id === id)?.nombre;
+  return nombre ? t(nombre) : id;
 }

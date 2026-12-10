@@ -8,6 +8,7 @@ import {
   Subdivision,
   TAP_MINIMO,
 } from '../../../../services/audio/metronomo.service';
+import { vibrar } from '../../../../services/haptica';
 
 @Component({
   selector: 'app-metronomo-panel',
@@ -17,6 +18,7 @@ import {
 })
 export class MetronomoPanelComponent {
   readonly m = inject(MetronomoService);
+  readonly vibrar = vibrar;
   readonly bpmMin = BPM_MIN;
   readonly bpmMax = BPM_MAX;
   readonly tapMinimo = TAP_MINIMO;

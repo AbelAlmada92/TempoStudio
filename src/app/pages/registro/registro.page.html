@@ -6,70 +6,75 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="auth">
+<ion-content class="auth" [fullscreen]="true">
   <div class="auth__wrap" style="padding-top: 8px">
-    <h1 class="auth__title">Creá tu cuenta</h1>
-    <p class="auth__subtitle">Paso 1 de 2 · Después armamos tu perfil musical.</p>
+    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 
-    <form class="auth__form" (ngSubmit)="crearCuenta()" novalidate>
-      <ion-input
-        label="Nombre"
-        labelPlacement="floating"
-        fill="outline"
-        name="nombre"
-        autocomplete="given-name"
-        [(ngModel)]="nombre">
-        <ion-icon slot="start" name="person-outline" aria-hidden="true"></ion-icon>
-      </ion-input>
+    <section class="auth__card">
+      <div class="steps" role="img" [attr.aria-label]="'Paso {n} de {total}' | t: { n: 1, total: 2 }"><span class="is-on"></span><span></span></div>
+      <h1 class="auth__title">{{ 'Creá tu cuenta' | t }}</h1>
+      <p class="auth__subtitle">{{ 'Paso 1 de 2 · Después armamos tu perfil musical.' | t }}</p>
 
-      <ion-input
-        label="Email"
-        labelPlacement="floating"
-        fill="outline"
-        type="email"
-        name="email"
-        inputmode="email"
-        autocomplete="email"
-        [(ngModel)]="email">
-        <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
-      </ion-input>
+      <form class="auth__form" (ngSubmit)="crearCuenta()" novalidate>
+        <ion-input
+          [label]="'Nombre' | t"
+          labelPlacement="floating"
+          fill="outline"
+          name="nombre"
+          autocomplete="given-name"
+          [(ngModel)]="nombre">
+          <ion-icon slot="start" name="person-outline" aria-hidden="true"></ion-icon>
+        </ion-input>
 
-      <ion-input
-        label="Contraseña"
-        labelPlacement="floating"
-        fill="outline"
-        type="password"
-        name="password"
-        autocomplete="new-password"
-        helperText="Mínimo 6 caracteres"
-        [(ngModel)]="password">
-        <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
-        <ion-input-password-toggle slot="end"></ion-input-password-toggle>
-      </ion-input>
+        <ion-input
+          [label]="'Email' | t"
+          labelPlacement="floating"
+          fill="outline"
+          type="email"
+          name="email"
+          inputmode="email"
+          autocomplete="email"
+          [(ngModel)]="email">
+          <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
+        </ion-input>
 
-      <ion-input
-        label="Repetir contraseña"
-        labelPlacement="floating"
-        fill="outline"
-        type="password"
-        name="confirmar"
-        autocomplete="new-password"
-        [(ngModel)]="confirmar">
-        <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
-      </ion-input>
+        <ion-input
+          [label]="'Contraseña' | t"
+          labelPlacement="floating"
+          fill="outline"
+          type="password"
+          name="password"
+          autocomplete="new-password"
+          [helperText]="'Mínimo 6 caracteres' | t"
+          [(ngModel)]="password">
+          <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
 
-      <ion-button expand="block" type="submit" class="btn-primary" [disabled]="cargando">
-        @if (cargando) {
-          <ion-spinner name="crescent"></ion-spinner>
-        } @else {
-          Continuar
-        }
-      </ion-button>
-    </form>
+        <ion-input
+          [label]="'Repetir contraseña' | t"
+          labelPlacement="floating"
+          fill="outline"
+          type="password"
+          name="confirmar"
+          autocomplete="new-password"
+          [(ngModel)]="confirmar">
+          <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+        </ion-input>
+
+        <ion-button expand="block" type="submit" class="btn-primary" [disabled]="cargando">
+          @if (cargando) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            {{ 'Continuar' | t }}
+          }
+        </ion-button>
+      </form>
+    </section>
 
     <div class="auth__foot">
-      <span>¿Ya tenés cuenta?</span>
-      <a routerLink="/login">Ingresar</a>
+      <span>{{ '¿Ya tenés cuenta?' | t }}</span>
+      <a routerLink="/login">{{ 'Ingresar' | t }}</a>
     </div>
   </div>
 </ion-content>

@@ -1,13 +1,13 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
-    <ion-title>Buscar canciones</ion-title>
+    <ion-title>{{ 'Buscar canciones' | t }}</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="cerrar()">Listo</ion-button>
+      <ion-button (click)="cerrar()">{{ 'Listo' | t }}</ion-button>
     </ion-buttons>
   </ion-toolbar>
   <ion-toolbar>
-    <ion-searchbar placeholder="Canción, artista o álbum" [debounce]="400" (ionInput)="onInput($event)" [value]="termino()"
-      aria-label="Buscar canciones" [autocapitalize]="'off'"></ion-searchbar>
+    <ion-searchbar [placeholder]="'Canción, artista o álbum' | t" [debounce]="400" (ionInput)="onInput($event)" [value]="termino()"
+      [attr.aria-label]="'Buscar canciones' | t" [autocapitalize]="'off'"></ion-searchbar>
   </ion-toolbar>
   @if (buscando()) {
     <ion-progress-bar type="indeterminate"></ion-progress-bar>
@@ -26,7 +26,7 @@
     @if (termino().trim().length < 2) {
       <div class="hint">
         <ion-icon name="musical-notes-outline" aria-hidden="true"></ion-icon>
-        <p>Escribí el nombre de una canción o un artista. Podés escuchar un fragmento antes de agregarla.</p>
+        <p>{{ 'Escribí el nombre de una canción o un artista. Podés escuchar un fragmento antes de agregarla.' | t }}</p>
         <div class="chip-grid">
           @for (s of sugerencias; track s) {
             <button type="button" class="chip" (click)="buscar(s)">{{ s }}</button>
@@ -36,7 +36,7 @@
     } @else if (!buscando() && !error() && resultados().length === 0) {
       <div class="hint">
         <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
-        <p>No encontramos resultados para "{{ termino() }}". Si es una obra o un ejercicio, cargala a mano desde la biblioteca.</p>
+        <p>{{ 'No encontramos resultados para "{termino}". Si es una obra o un ejercicio, cargala a mano desde la biblioteca.' | t: { termino: termino() } }}</p>
       </div>
     }
 
@@ -45,8 +45,8 @@
         @let idPieza = idEnBiblioteca(r);
         <li class="result">
           <button type="button" class="result__art" [disabled]="!r.preview" (click)="escuchar(r)"
-            [attr.aria-label]="sonando() === r.itunesId ? 'Pausar fragmento' : 'Escuchar fragmento de ' + r.titulo"
-            [appTip]="r.preview ? (sonando() === r.itunesId ? 'Pausar' : 'Escuchar 30 segundos') : 'Sin fragmento disponible'">
+            [attr.aria-label]="sonando() === r.itunesId ? ('Pausar fragmento' | t) : ('Escuchar fragmento de {titulo}' | t: { titulo: r.titulo })"
+            [appTip]="r.preview ? (sonando() === r.itunesId ? ('Pausar' | t) : ('Escuchar 30 segundos' | t)) : ('Sin fragmento disponible' | t)">
             <img [src]="r.portada" alt="" loading="lazy" />
             @if (r.preview) {
               <span class="result__play" [class.is-on]="sonando() === r.itunesId">
@@ -60,18 +60,18 @@
             <small>{{ r.album }}@if (r.anio) { · {{ r.anio }} }@if (r.duracionSeg) { · {{ reloj(r.duracionSeg) }} }</small>
           </div>
           @if (idPieza) {
-            <ion-button size="small" fill="clear" (click)="ver(r)" appTip="Ya está en tu biblioteca: abrirla">
+            <ion-button size="small" fill="clear" (click)="ver(r)" [appTip]="'Ya está en tu biblioteca: abrirla' | t">
               <ion-icon slot="start" name="checkmark-circle" color="success" aria-hidden="true"></ion-icon>
-              Ver
+              {{ 'Ver' | t }}
             </ion-button>
           } @else {
             <ion-button size="small" fill="outline" [disabled]="agregando() !== null" (click)="agregar(r)"
-              appTip="Agregar a mi biblioteca">
+              [appTip]="'Agregar a mi biblioteca' | t">
               @if (agregando() === r.itunesId) {
                 <ion-spinner name="crescent"></ion-spinner>
               } @else {
                 <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
-                Agregar
+                {{ 'Agregar' | t }}
               }
             </ion-button>
           }
@@ -80,7 +80,7 @@
     </ul>
 
     @if (resultados().length) {
-      <p class="credit">Resultados y fragmentos de la tienda de iTunes.</p>
+      <p class="credit">{{ 'Resultados y fragmentos de la tienda de iTunes.' | t }}</p>
     }
   </div>
 </ion-content>

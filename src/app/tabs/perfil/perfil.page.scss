@@ -153,3 +153,11 @@
     outline-offset: 3px;
   }
 }
+
+.idioma {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  min-height: 44px;
+  border: 1px solid var(--ion-color-step-200, rgba(127, 127, 127, 0.3));
+  border-radius: 12px;
+}

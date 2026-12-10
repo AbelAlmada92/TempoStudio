@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
@@ -6,6 +6,7 @@ import { SesionEnCursoService } from '../services/sesion-en-curso.service';
 import { BienvenidaService } from '../services/bienvenida.service';
 import { PomodoroAlarmaService } from '../services/pomodoro-alarma.service';
 import { PerfilService } from '../services/perfil.service';
+import { PantallaActivaService } from '../services/pantalla-activa.service';
 import { reloj } from '../utils/fechas';
 
 @Component({
@@ -20,7 +21,13 @@ export class TabsPage implements OnInit {
   readonly bienvenida = inject(BienvenidaService);
   private alarma = inject(PomodoroAlarmaService);
   private perfiles = inject(PerfilService);
+  /** Se crea acá para que mantenga la pantalla encendida mientras se practica. */
+  private pantalla = inject(PantallaActivaService);
   readonly reloj = reloj;
+
+  /** En pantallas anchas la barra de pestañas pasa a ser un menú lateral. */
+  private readonly mqEscritorio = window.matchMedia('(min-width: 992px)');
+  readonly escritorio = signal(this.mqEscritorio.matches);
 
   readonly pasos = [
     { icon: 'pulse-outline', titulo: 'Metrónomo y afinador', texto: 'Tempo con acentos, subdivisiones y tap tempo. Afinador por instrumento.' },
@@ -36,6 +43,7 @@ export class TabsPage implements OnInit {
   }
 
   ngOnInit() {
+    this.mqEscritorio.addEventListener('change', e => this.escritorio.set(e.matches));
     this.alarma.iniciar();
     setTimeout(() => this.bienvenida.alEntrar(), 600);
   }

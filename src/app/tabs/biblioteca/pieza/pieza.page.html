@@ -3,17 +3,17 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/biblioteca" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ p()?.titulo ?? 'Pieza' }}</ion-title>
+    <ion-title>{{ p()?.titulo ?? ('Pieza' | t) }}</ion-title>
     <ion-buttons slot="end">
       @if (p()) {
         <span class="save-state" [class.is-error]="guardado() === 'error'" aria-live="polite">
           @switch (guardado()) {
-            @case ('guardando') { Guardando… }
-            @case ('error') { Sin guardar }
-            @default { <ion-icon name="cloud-done-outline" aria-hidden="true"></ion-icon> Guardado }
+            @case ('guardando') { {{ 'Guardando…' | t }} }
+            @case ('error') { {{ 'Sin guardar' | t }} }
+            @default { <ion-icon name="cloud-done-outline" aria-hidden="true"></ion-icon> {{ 'Guardado' | t }} }
           }
         </span>
-        <ion-button color="danger" (click)="eliminar()" aria-label="Eliminar pieza" appTip="Eliminar de la biblioteca" tipLado="abajo">
+        <ion-button color="danger" (click)="eliminar()" [appAria]="'Eliminar pieza' | t" [appTip]="'Eliminar de la biblioteca' | t" tipLado="abajo">
           <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
         </ion-button>
       }
@@ -28,31 +28,31 @@
       @if (cargando()) {
         <div class="card"><ion-skeleton-text [animated]="true" style="height: 120px"></ion-skeleton-text></div>
       } @else {
-        <app-empty-state icon="help-circle-outline" fase="No encontrada" titulo="No encontramos esta pieza"
-          descripcion="Puede que se haya eliminado o que no hayas iniciado sesión." [items]="[]"></app-empty-state>
-        <ion-button expand="block" fill="outline" routerLink="/tabs/biblioteca">Volver a la biblioteca</ion-button>
+        <app-empty-state icon="help-circle-outline" [fase]="'No encontrada' | t" [titulo]="'No encontramos esta pieza' | t"
+          [descripcion]="'Puede que se haya eliminado o que no hayas iniciado sesión.' | t" [items]="[]"></app-empty-state>
+        <ion-button expand="block" fill="outline" routerLink="/tabs/biblioteca">{{ 'Volver a la biblioteca' | t }}</ion-button>
       }
     } @else {
       <!-- Cabecera -->
       <div class="head card">
         <div class="head__art">
           @if (pz.portada) {
-            <img [src]="pz.portada" alt="Carátula de {{ pz.titulo }}" />
+            <img [src]="pz.portada" [alt]="'Carátula de {titulo}' | t: { titulo: pz.titulo }" />
           } @else {
             <ion-icon name="musical-notes-outline" aria-hidden="true"></ion-icon>
           }
           @if (pz.preview) {
             <button type="button" class="head__play" (click)="escuchar()"
-              [attr.aria-label]="sonando() ? 'Pausar fragmento' : 'Escuchar fragmento'"
-              [appTip]="sonando() ? 'Pausar' : 'Escuchar un fragmento de 30 s'">
+              [attr.aria-label]="sonando() ? ('Pausar fragmento' | t) : ('Escuchar fragmento' | t)"
+              [appTip]="sonando() ? ('Pausar' | t) : ('Escuchar un fragmento de 30 s' | t)">
               <ion-icon [name]="sonando() ? 'pause' : 'play'" aria-hidden="true"></ion-icon>
             </button>
           }
         </div>
         <div class="head__fields">
-          <ion-input class="head__title" aria-label="Título" [value]="pz.titulo" (ionInput)="texto('titulo', $event)"
+          <ion-input class="head__title" [attr.aria-label]="'Título' | t" [value]="pz.titulo" (ionInput)="texto('titulo', $event)"
             [maxlength]="120"></ion-input>
-          <ion-input class="head__artist" aria-label="Autor o artista" placeholder="Autor o artista" [value]="pz.artista"
+          <ion-input class="head__artist" [attr.aria-label]="'Autor o artista' | t" [placeholder]="'Autor o artista' | t" [value]="pz.artista"
             (ionInput)="texto('artista', $event)" [maxlength]="120"></ion-input>
           <p class="head__meta">
             @if (pz.album) { {{ pz.album }} }
@@ -61,82 +61,82 @@
             @if (pz.duracionSeg) { · {{ reloj(pz.duracionSeg) }} }
           </p>
           @if (pz.itunesUrl) {
-            <a class="head__link" [href]="pz.itunesUrl" target="_blank" rel="noopener">Ver en Apple Music</a>
+            <a class="head__link" [href]="pz.itunesUrl" target="_blank" rel="noopener">{{ 'Ver en Apple Music' | t }}</a>
           }
         </div>
       </div>
 
       <!-- Estado -->
-      <h3 class="section-title">¿En qué etapa está?</h3>
-      <div class="states" role="radiogroup" aria-label="Estado de la pieza">
+      <h3 class="section-title">{{ '¿En qué etapa está?' | t }}</h3>
+      <div class="states" role="radiogroup" [attr.aria-label]="'Estado de la pieza' | t">
         @for (e of estados; track e.id) {
           <button type="button" class="state" role="radio" [class.is-on]="pz.estado === e.id"
             [attr.aria-checked]="pz.estado === e.id" [style.--c]="'var(--ion-color-' + e.color + ')'" (click)="setEstado(e.id)">
             <ion-icon [name]="e.icon" aria-hidden="true"></ion-icon>
-            {{ e.nombre }}
+            {{ e.nombre | t }}
           </button>
         }
       </div>
 
-      <ion-segment class="types" [value]="pz.tipo" (ionChange)="setTipo($event)" aria-label="Tipo">
+      <ion-segment class="types" [value]="pz.tipo" (ionChange)="setTipo($event)" [attr.aria-label]="'Tipo' | t">
         @for (t of tipos; track t.id) {
-          <ion-segment-button [value]="t.id"><ion-label>{{ t.nombre }}</ion-label></ion-segment-button>
+          <ion-segment-button [value]="t.id"><ion-label>{{ t.nombre | t }}</ion-label></ion-segment-button>
         }
       </ion-segment>
 
       <!-- Tempo -->
-      <h3 class="section-title">Tempo</h3>
+      <h3 class="section-title">{{ 'Tempo' | t }}</h3>
       <div class="card tempo">
         <div class="tempo__row">
           <div class="tempo__box">
-            <span class="tempo__label">Hoy lo toco a</span>
+            <span class="tempo__label">{{ 'Hoy lo toco a' | t }}</span>
             <div class="stepper">
-              <button type="button" (click)="sumarBpm('bpmActual', -5)" aria-label="Bajar 5 BPM actual" appTip="−5 BPM">−</button>
+              <button type="button" (click)="sumarBpm('bpmActual', -5)" [attr.aria-label]="'Bajar 5 BPM actual' | t" [appTip]="'−5 BPM' | t">−</button>
               <strong>{{ pz.bpmActual ?? '—' }}</strong>
-              <button type="button" (click)="sumarBpm('bpmActual', 5)" aria-label="Subir 5 BPM actual" appTip="+5 BPM">+</button>
+              <button type="button" (click)="sumarBpm('bpmActual', 5)" [attr.aria-label]="'Subir 5 BPM actual' | t" [appTip]="'+5 BPM' | t">+</button>
             </div>
           </div>
           <div class="tempo__box">
-            <span class="tempo__label">Objetivo</span>
+            <span class="tempo__label">{{ 'Objetivo' | t }}</span>
             <div class="stepper">
-              <button type="button" (click)="sumarBpm('bpmObjetivo', -5)" aria-label="Bajar 5 BPM objetivo" appTip="−5 BPM">−</button>
+              <button type="button" (click)="sumarBpm('bpmObjetivo', -5)" [attr.aria-label]="'Bajar 5 BPM objetivo' | t" [appTip]="'−5 BPM' | t">−</button>
               <strong>{{ pz.bpmObjetivo ?? '—' }}</strong>
-              <button type="button" (click)="sumarBpm('bpmObjetivo', 5)" aria-label="Subir 5 BPM objetivo" appTip="+5 BPM">+</button>
+              <button type="button" (click)="sumarBpm('bpmObjetivo', 5)" [attr.aria-label]="'Subir 5 BPM objetivo' | t" [appTip]="'+5 BPM' | t">+</button>
             </div>
           </div>
         </div>
         @let av = avance();
         @if (av !== null) {
-          <div class="tempo__bar" role="progressbar" aria-label="Avance hacia el tempo objetivo" aria-valuemin="0"
+          <div class="tempo__bar" role="progressbar" [attr.aria-label]="'Avance hacia el tempo objetivo' | t" aria-valuemin="0"
             aria-valuemax="100" [attr.aria-valuenow]="av * 100 | number: '1.0-0'">
             <span [style.width.%]="av * 100"></span>
           </div>
-          <p class="tempo__hint">{{ av * 100 | number: '1.0-0' }}% del tempo objetivo</p>
+          <p class="tempo__hint">{{ '{pct}% del tempo objetivo' | t: { pct: (av * 100 | number: '1.0-0') } }}</p>
         }
-        <ion-input class="tempo__key" label="Tonalidad" labelPlacement="stacked" placeholder="Ej.: Mi menor" [value]="pz.tonalidad ?? ''"
+        <ion-input class="tempo__key" [label]="'Tonalidad' | t" labelPlacement="stacked" [placeholder]="'Ej.: Mi menor' | t" [value]="pz.tonalidad ?? ''"
           (ionInput)="texto('tonalidad', $event)" [maxlength]="30"></ion-input>
 
         <div class="tempo__actions">
-          <ion-button class="btn-primary" (click)="empezarSesion()" appTip="Cronometrá la práctica de esta pieza; se suma a su historial">
-            <ion-icon slot="start" name="play" aria-hidden="true"></ion-icon>Practicar
+          <ion-button class="btn-primary" (click)="empezarSesion()" [appTip]="'Cronometrá la práctica de esta pieza; se suma a su historial' | t">
+            <ion-icon slot="start" name="play" aria-hidden="true"></ion-icon>{{ 'Practicar' | t }}
           </ion-button>
-          <ion-button fill="outline" (click)="practicarConMetronomo()" appTip="Abrir el metrónomo con este tempo">
-            <ion-icon slot="start" name="pulse-outline" aria-hidden="true"></ion-icon>Metrónomo
+          <ion-button fill="outline" (click)="practicarConMetronomo()" [appTip]="'Abrir el metrónomo con este tempo' | t">
+            <ion-icon slot="start" name="pulse-outline" aria-hidden="true"></ion-icon>{{ 'Metrónomo' | t }}
           </ion-button>
         </div>
         @if (pz.segundosPracticados || pz.ultimaPractica) {
           <p class="tempo__stats">
-            Practicada {{ duracion((pz.segundosPracticados ?? 0) / 60) }}
-            @if (pz.ultimaPractica) { · última vez {{ pz.ultimaPractica | date: 'd/M HH:mm' }} }
+            {{ 'Practicada {tiempo}' | t: { tiempo: duracion((pz.segundosPracticados ?? 0) / 60) } }}
+            @if (pz.ultimaPractica) { · {{ 'última vez {fecha}' | t: { fecha: (pz.ultimaPractica | fecha: 'corta') } }} }
           </p>
         }
       </div>
 
       <!-- Enlaces -->
       <div class="section-head">
-        <h3 class="section-title">Enlaces de referencia</h3>
-        <ion-button size="small" fill="clear" (click)="agregarEnlace()" appTip="Pegar un enlace de video, audio o partitura">
-          <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>Agregar
+        <h3 class="section-title">{{ 'Enlaces de referencia' | t }}</h3>
+        <ion-button size="small" fill="clear" (click)="agregarEnlace()" [appTip]="'Pegar un enlace de video, audio o partitura' | t">
+          <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>{{ 'Agregar' | t }}
         </ion-button>
       </div>
       @if (pz.enlaces.length) {
@@ -149,28 +149,28 @@
                 <p>{{ dominio(e.url) }}</p>
               </ion-label>
               <ion-button slot="end" fill="clear" color="medium" (click)="$event.stopPropagation(); quitarEnlace(e)"
-                aria-label="Quitar enlace" appTip="Quitar enlace">
+                [appAria]="'Quitar enlace' | t" [appTip]="'Quitar enlace' | t">
                 <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
               </ion-button>
             </ion-item>
           }
         </ion-list>
       } @else {
-        <p class="muted-text">Todavía no guardaste enlaces. Buscá referencias en:</p>
+        <p class="muted-text">{{ 'Todavía no guardaste enlaces. Buscá referencias en:' | t }}</p>
       }
       <div class="chip-grid lookups">
         @for (b of busquedas(); track b.nombre) {
-          <button type="button" class="chip" (click)="abrirUrl(b.url)" [appTip]="'Buscar esta pieza en ' + b.nombre">
-            <ion-icon [name]="b.icon" aria-hidden="true"></ion-icon>{{ b.nombre }}
+          <button type="button" class="chip" (click)="abrirUrl(b.url)" [appTip]="'Buscar esta pieza en {sitio}' | t: { sitio: (b.nombre | t) }">
+            <ion-icon [name]="b.icon" aria-hidden="true"></ion-icon>{{ b.nombre | t }}
           </button>
         }
       </div>
 
       <!-- PDFs -->
       <div class="section-head">
-        <h3 class="section-title">Partituras y PDFs</h3>
-        <ion-button size="small" fill="clear" (click)="elegirPdf(pdfInput)" appTip="Adjuntar una partitura o apunte en PDF">
-          <ion-icon slot="start" name="attach" aria-hidden="true"></ion-icon>Adjuntar
+        <h3 class="section-title">{{ 'Partituras y PDFs' | t }}</h3>
+        <ion-button size="small" fill="clear" (click)="elegirPdf(pdfInput)" [appTip]="'Adjuntar una partitura o apunte en PDF' | t">
+          <ion-icon slot="start" name="attach" aria-hidden="true"></ion-icon>{{ 'Adjuntar' | t }}
         </ion-button>
         <input #pdfInput type="file" accept="application/pdf,.pdf" hidden (change)="adjuntarPdf($event)" />
       </div>
@@ -183,11 +183,11 @@
                 <h3>{{ f.nombre }}</h3>
                 <p>
                   {{ tamano(f.bytes) }}
-                  @if (pdfDisponible()[f.id] === false) { · <span class="warn">no está en este dispositivo</span> }
+                  @if (pdfDisponible()[f.id] === false) { · <span class="warn">{{ 'no está en este dispositivo' | t }}</span> }
                 </p>
               </ion-label>
               <ion-button slot="end" fill="clear" color="medium" (click)="$event.stopPropagation(); quitarPdf(f)"
-                aria-label="Quitar PDF" appTip="Quitar PDF">
+                [appAria]="'Quitar PDF' | t" [appTip]="'Quitar PDF' | t">
                 <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
               </ion-button>
             </ion-item>
@@ -196,13 +196,13 @@
       }
       <p class="muted-text small">
         <ion-icon name="phone-portrait-outline" aria-hidden="true"></ion-icon>
-        Los PDFs se guardan en este dispositivo (hasta {{ pdfMaxMb }} MB cada uno).
+        {{ 'Los PDFs se guardan en este dispositivo (hasta {mb} MB cada uno).' | t: { mb: pdfMaxMb } }}
       </p>
 
       <!-- Notas -->
-      <h3 class="section-title">Notas</h3>
+      <h3 class="section-title">{{ 'Notas' | t }}</h3>
       <div class="card">
-        <ion-textarea aria-label="Notas de la pieza" placeholder="Digitación, partes difíciles, estructura, qué repasar…"
+        <ion-textarea [attr.aria-label]="'Notas de la pieza' | t" [placeholder]="'Digitación, partes difíciles, estructura, qué repasar…' | t"
           [autoGrow]="true" rows="4" [value]="pz.notas" (ionInput)="texto('notas', $event)"></ion-textarea>
       </div>
     }

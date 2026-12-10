@@ -6,6 +6,7 @@ import { NotificationService } from '../../services/notification.service';
 import { ProyectoEstudio } from '../../models/estudio.model';
 import { tamanoTexto } from '../../services/biblioteca/archivos-locales.service';
 
+import { t } from '../../i18n/i18n';
 /** Lista de proyectos del estudio de grabación. */
 @Component({
   selector: 'app-estudio',
@@ -46,16 +47,16 @@ export class EstudioPage {
   async nuevo() {
     const n = (this.proyectos.proyectos()?.length ?? 0) + 1;
     const alerta = await this.alerts.create({
-      header: 'Nuevo proyecto',
-      message: 'Después podés cambiar el tempo y el compás.',
+      header: t('Nuevo proyecto'),
+      message: t('Después podés cambiar el tempo y el compás.'),
       inputs: [
-        { name: 'nombre', placeholder: 'Nombre', value: `Proyecto ${n}`, attributes: { maxlength: 60 } },
-        { name: 'bpm', type: 'number', placeholder: 'Tempo (BPM)', value: 90, min: 30, max: 300 },
+        { name: 'nombre', placeholder: t('Nombre'), value: `Proyecto ${n}`, attributes: { maxlength: 60 } },
+        { name: 'bpm', type: 'number', placeholder: t('Tempo (BPM)'), value: 90, min: 30, max: 300 },
       ],
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: t('Cancelar'), role: 'cancel' },
         {
-          text: 'Crear',
+          text: t('Crear'),
           handler: async (v: { nombre: string; bpm: string }) => {
             const bpm = Math.min(300, Math.max(30, Math.round(Number(v.bpm) || 90)));
             try {
@@ -75,11 +76,11 @@ export class EstudioPage {
   async eliminar(p: ProyectoEstudio, ev: Event) {
     ev.stopPropagation();
     const a = await this.alerts.create({
-      header: 'Eliminar proyecto',
-      message: `¿Eliminar "${p.nombre}" y sus ${p.pistas.length} grabaciones? No se puede deshacer.`,
+      header: t('Eliminar proyecto'),
+      message: t('¿Eliminar "{nombre}" y sus {n} grabaciones? No se puede deshacer.', { nombre: p.nombre, n: p.pistas.length }),
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        { text: 'Eliminar', role: 'confirm', cssClass: 'alert-danger' },
+        { text: t('Cancelar'), role: 'cancel' },
+        { text: t('Eliminar'), role: 'confirm', cssClass: 'alert-danger' },
       ],
     });
     await a.present();

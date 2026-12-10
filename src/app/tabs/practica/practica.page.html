@@ -1,10 +1,10 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
-    <ion-title>Práctica</ion-title>
+    <ion-title>{{ 'Práctica' | t }}</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="configAbierta = true" appTip="Configurar el pomodoro y su alarma" tipLado="abajo">
-        <span slot="start" class="tomato" aria-hidden="true">🍅</span>
-        Pomodoro
+      <ion-button (click)="configAbierta = true" [appTip]="'Configurar el pomodoro y su alarma' | t" tipLado="abajo">
+        <ion-icon slot="start" src="assets/icon/pomodoro.svg" aria-hidden="true"></ion-icon>
+        {{ 'Pomodoro' | t }}
       </ion-button>
       <app-avatar-perfil></app-avatar-perfil>
     </ion-buttons>
@@ -19,7 +19,7 @@
         <span class="live__dot" [class.is-paused]="!sesionEnCurso.corriendo()"></span>
         <span class="live__text">
           <strong>{{ sesionEnCurso.estado()?.rutinaNombre }}</strong>
-          <span>{{ sesionEnCurso.corriendo() ? 'En curso' : 'En pausa' }}</span>
+          <span>{{ sesionEnCurso.corriendo() ? ('En curso' | t) : ('En pausa' | t) }}</span>
         </span>
         <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
       </button>
@@ -30,63 +30,63 @@
       @let objetivo = perfil.objetivoSemanalMin;
       @let pct = objetivo ? (minutosSemana() / objetivo) * 100 : 0;
       <div class="hero">
-        <p class="hero__goal">Esta semana</p>
+        <p class="hero__goal">{{ 'Esta semana' | t }}</p>
         <p class="hero__value">
           {{ duracion(minutosSemana()) }} <span>de {{ duracion(objetivo) }}</span>
         </p>
-        <div class="hero__bar" role="progressbar" aria-label="Avance del objetivo semanal" aria-valuemin="0"
+        <div class="hero__bar" role="progressbar" [attr.aria-label]="'Avance del objetivo semanal' | t" aria-valuemin="0"
              aria-valuemax="100" [attr.aria-valuenow]="pct | number: '1.0-0'">
           <span [style.width.%]="pct > 100 ? 100 : pct"></span>
         </div>
         <p class="hero__hint">
-          {{ sesionesSemana().length }} {{ sesionesSemana().length === 1 ? 'sesión' : 'sesiones' }} ·
-          @if (pct >= 100) { ¡Objetivo cumplido! } @else { {{ pct | number: '1.0-0' }}% del objetivo }
+          {{ sesionesSemana().length }} {{ (sesionesSemana().length === 1 ? 'sesión' : 'sesiones') | t }} ·
+          @if (pct >= 100) { {{ '¡Objetivo cumplido!' | t }} } @else { {{ '{pct}% del objetivo' | t: { pct: (pct | number: '1.0-0') } }} }
         </p>
       </div>
     }
 
     <div class="actions">
-      <ion-button expand="block" class="btn-primary" (click)="empezar(null)" appTip="Cronometrá tu práctica sin una rutina">
+      <ion-button expand="block" class="btn-primary" (click)="empezar(null)" [appTip]="'Cronometrá tu práctica sin una rutina' | t">
         <ion-icon slot="start" name="play" aria-hidden="true"></ion-icon>
-        Práctica libre
+        {{ 'Práctica libre' | t }}
       </ion-button>
-      <ion-button expand="block" fill="outline" (click)="nuevaRutina()" appTip="Armá una rutina con bloques y días">
+      <ion-button expand="block" fill="outline" (click)="nuevaRutina()" [appTip]="'Armá una rutina con bloques y días' | t">
         <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
-        Nueva rutina
+        {{ 'Nueva rutina' | t }}
       </ion-button>
     </div>
 
     <!-- Pomodoro -->
     @let pc = pomodoro.config();
     <div class="card pomo-card" [class.is-on]="usarPomodoro()">
-      <span class="pomo-card__icon" aria-hidden="true">🍅</span>
+      <span class="pomo-card__icon" aria-hidden="true"><ion-icon src="assets/icon/pomodoro.svg"></ion-icon></span>
       <div class="pomo-card__info">
-        <strong>Modo pomodoro</strong>
-        <span>{{ pc.trabajo }} min de práctica · {{ pc.descansoCorto }} de descanso · alarma {{ nombreAlarma(pc.alarma) }}</span>
+        <strong>{{ 'Modo pomodoro' | t }}</strong>
+        <span>{{ '{trabajo} min de práctica · {descanso} de descanso · alarma {alarma}' | t: { trabajo: pc.trabajo, descanso: pc.descansoCorto, alarma: nombreAlarma(pc.alarma) } }}</span>
       </div>
-      <ion-toggle aria-label="Usar pomodoro en mis sesiones" [checked]="usarPomodoro()"
+      <ion-toggle [attr.aria-label]="'Usar pomodoro en mis sesiones' | t" [checked]="usarPomodoro()"
         (ionChange)="setUsarPomodoro($event.detail.checked)"></ion-toggle>
       <ion-button class="pomo-card__cfg" fill="clear" size="small" (click)="configAbierta = true"
-        appTip="Duración de práctica y descansos, sonido de la alarma">
+        [appTip]="'Duración de práctica y descansos, sonido de la alarma' | t">
         <ion-icon slot="start" name="settings-outline" aria-hidden="true"></ion-icon>
-        Configurar
+        {{ 'Configurar' | t }}
       </ion-button>
     </div>
 
     <!-- Calendario -->
-    <h3 class="section-title">Planificación</h3>
+    <h3 class="section-title">{{ 'Planificación' | t }}</h3>
     <div class="card cal">
       <ion-segment [value]="modo()" (ionChange)="setModo($event)">
-        <ion-segment-button value="semana"><ion-label>Semana</ion-label></ion-segment-button>
-        <ion-segment-button value="mes"><ion-label>Mes</ion-label></ion-segment-button>
+        <ion-segment-button value="semana"><ion-label>{{ 'Semana' | t }}</ion-label></ion-segment-button>
+        <ion-segment-button value="mes"><ion-label>{{ 'Mes' | t }}</ion-label></ion-segment-button>
       </ion-segment>
 
       <div class="cal__nav">
-        <ion-button fill="clear" size="small" (click)="mover(-1)" aria-label="Anterior" [appTip]="modo() === 'semana' ? 'Semana anterior' : 'Mes anterior'">
+        <ion-button fill="clear" size="small" (click)="mover(-1)" [appAria]="'Anterior' | t" [appTip]="modo() === 'semana' ? ('Semana anterior' | t) : ('Mes anterior' | t)">
           <ion-icon slot="icon-only" name="chevron-back"></ion-icon>
         </ion-button>
-        <button type="button" class="cal__title" (click)="irAHoy()" appTip="Volver a hoy">{{ tituloPeriodo() }}</button>
-        <ion-button fill="clear" size="small" (click)="mover(1)" aria-label="Siguiente" [appTip]="modo() === 'semana' ? 'Semana siguiente' : 'Mes siguiente'">
+        <button type="button" class="cal__title" (click)="irAHoy()" [appTip]="'Volver a hoy' | t">{{ tituloPeriodo() }}</button>
+        <ion-button fill="clear" size="small" (click)="mover(1)" [appAria]="'Siguiente' | t" [appTip]="modo() === 'semana' ? ('Semana siguiente' | t) : ('Mes siguiente' | t)">
           <ion-icon slot="icon-only" name="chevron-forward"></ion-icon>
         </ion-button>
       </div>
@@ -102,7 +102,7 @@
             [class.is-out]="c.fueraDeMes"
             [class.is-today]="c.esHoy"
             [class.is-selected]="esSeleccionado(c)"
-            [attr.aria-label]="c.clave + ', ' + (c.minutos | number: '1.0-0') + ' minutos practicados, ' + c.planificadas + ' rutinas'"
+            [attr.aria-label]="'{dia}, {min} minutos practicados, {n} rutinas' | t: { dia: c.clave, min: (c.minutos | number: '1.0-0'), n: c.planificadas }"
             (click)="elegir(c)">
             <span class="cal__num" [style.--fill]="intensidad(c)">{{ c.numero }}</span>
             <span class="cal__dots" aria-hidden="true">
@@ -114,8 +114,8 @@
         }
       </div>
       <p class="cal__legend">
-        <span><i class="lg lg--fill"></i>Practicado</span>
-        <span><i class="lg lg--dot"></i>Rutina planificada</span>
+        <span><i class="lg lg--fill"></i>{{ 'Practicado' | t }}</span>
+        <span><i class="lg lg--dot"></i>{{ 'Rutina planificada' | t }}</span>
       </p>
     </div>
 
@@ -123,7 +123,7 @@
     <h3 class="section-title">{{ tituloDia() }}</h3>
     @if (rutinasDelDia().length === 0 && sesionesDelDia().length === 0) {
       <div class="card empty-day">
-        <p>No hay rutinas planificadas ni sesiones este día.</p>
+        <p>{{ 'No hay rutinas planificadas ni sesiones este día.' | t }}</p>
       </div>
     }
 
@@ -131,11 +131,11 @@
       <div class="card routine">
         <div class="routine__info" (click)="editar(r)">
           <strong>{{ r.nombre }}</strong>
-          <span>{{ r.bloques.length }} bloques · {{ duracion(minutosRutina(r)) }}</span>
+          <span>{{ (r.bloques.length === 1 ? '{n} bloque' : '{n} bloques') | t: { n: r.bloques.length } }} · {{ duracion(minutosRutina(r)) }}</span>
         </div>
         <ion-button size="small" class="btn-primary" (click)="empezar(r)">
           <ion-icon slot="start" name="play" aria-hidden="true"></ion-icon>
-          Empezar
+          {{ 'Empezar' | t }}
         </ion-button>
       </div>
     }
@@ -148,7 +148,7 @@
             <ion-label>
               <h3>{{ s.rutinaNombre }}</h3>
               <p>{{ hora(s.inicio) }} · {{ duracion(s.segundos / 60) }}
-                @if (s.pomodoros) { · {{ s.pomodoros }} 🍅 }
+                @if (s.pomodoros) { · <span class="pomo-count"><ion-icon src="assets/icon/pomodoro.svg" aria-hidden="true"></ion-icon> {{ s.pomodoros }}</span> }
               </p>
               @if (s.notas) { <p class="note">{{ s.notas }}</p> }
             </ion-label>
@@ -158,18 +158,18 @@
     }
 
     <!-- Rutinas -->
-    <h3 class="section-title">Mis rutinas</h3>
+    <h3 class="section-title">{{ 'Mis rutinas' | t }}</h3>
     @if (cargandoRutinas()) {
       <div class="card"><ion-skeleton-text [animated]="true" style="height: 40px"></ion-skeleton-text></div>
     } @else if (rutinas().length === 0) {
       <app-empty-state
         icon="list-outline"
-        fase="Empezá por acá"
-        titulo="Todavía no tenés rutinas"
-        descripcion="Armá una rutina con bloques (calentamiento, técnica, repertorio…) y elegí qué días practicarla."
+        [fase]="'Empezá por acá' | t"
+        [titulo]="'Todavía no tenés rutinas' | t"
+        [descripcion]="'Armá una rutina con bloques (calentamiento, técnica, repertorio…) y elegí qué días practicarla.' | t"
         [items]="[]">
       </app-empty-state>
-      <ion-button expand="block" fill="outline" (click)="nuevaRutina()">Crear mi primera rutina</ion-button>
+      <ion-button expand="block" fill="outline" (click)="nuevaRutina()">{{ 'Crear mi primera rutina' | t }}</ion-button>
     } @else {
       <ion-list class="app-list" lines="full">
         @for (r of rutinas(); track r.id) {
@@ -179,7 +179,7 @@
               <p>{{ textoRutina(r) }} · {{ duracion(minutosRutina(r)) }}</p>
             </ion-label>
             @if (!r.activa) {
-              <ion-badge slot="end" color="medium">Pausada</ion-badge>
+              <ion-badge slot="end" color="medium">{{ 'Pausada' | t }}</ion-badge>
             }
           </ion-item>
         }
@@ -192,14 +192,14 @@
     <ng-template>
       <ion-header class="ion-no-border">
         <ion-toolbar>
-          <ion-title>Pomodoro</ion-title>
+          <ion-title>{{ 'Pomodoro' | t }}</ion-title>
           <ion-buttons slot="end">
-            <ion-button (click)="configAbierta = false">Listo</ion-button>
+            <ion-button (click)="configAbierta = false">{{ 'Listo' | t }}</ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
       <ion-content class="ion-padding">
-        <p class="modal-intro">Bloques de práctica concentrada con descansos. El tiempo de descanso no cuenta como práctica.</p>
+        <p class="modal-intro">{{ 'Bloques de práctica concentrada con descansos. El tiempo de descanso no cuenta como práctica.' | t }}</p>
         <app-pomodoro-config></app-pomodoro-config>
       </ion-content>
     </ng-template>

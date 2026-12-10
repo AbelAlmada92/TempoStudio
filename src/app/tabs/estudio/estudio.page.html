@@ -1,10 +1,10 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
-    <ion-title>Estudio</ion-title>
+    <ion-title>{{ 'Estudio' | t }}</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="nuevo()" appTip="Crear un proyecto de grabación" tipLado="abajo">
+      <ion-button (click)="nuevo()" [appTip]="'Crear un proyecto de grabación' | t" tipLado="abajo">
         <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
-        Nuevo
+        {{ 'Nuevo' | t }}
       </ion-button>
       <app-avatar-perfil></app-avatar-perfil>
     </ion-buttons>
@@ -16,8 +16,8 @@
     <div class="intro">
       <ion-icon name="mic-outline" aria-hidden="true"></ion-icon>
       <div>
-        <strong>Grabá por capas</strong>
-        <span>Sumá pistas una sobre otra, agregá una batería, cambiá el tono de una toma y descargá la mezcla en WAV o MP3.</span>
+        <strong>{{ 'Grabá por capas' | t }}</strong>
+        <span>{{ 'Sumá pistas una sobre otra, agregá una batería, cambiá el tono de una toma y descargá la mezcla en WAV o MP3.' | t }}</span>
       </div>
     </div>
 
@@ -26,12 +26,12 @@
     @if (lista === undefined) {
       <div class="card"><ion-skeleton-text [animated]="true" style="height: 52px"></ion-skeleton-text></div>
     } @else if (lista.length === 0) {
-      <app-empty-state icon="albums-outline" fase="Empezá acá" titulo="Todavía no tenés proyectos"
-        descripcion="Un proyecto es una canción o idea musical con sus pistas grabadas y su batería."
-        [items]="['Grabá una guitarra rítmica', 'Sumá una melodía encima', 'Pasá una toma una octava abajo para hacer de bajo']">
+      <app-empty-state icon="albums-outline" [fase]="'Empezá acá' | t" [titulo]="'Todavía no tenés proyectos' | t"
+        [descripcion]="'Un proyecto es una canción o idea musical con sus pistas grabadas y su batería.' | t"
+        [items]="[('Grabá una guitarra rítmica' | t), ('Sumá una melodía encima' | t), ('Pasá una toma una octava abajo para hacer de bajo' | t)]">
       </app-empty-state>
       <ion-button expand="block" class="btn-primary" (click)="nuevo()">
-        <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>Crear mi primer proyecto
+        <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>{{ 'Crear mi primer proyecto' | t }}
       </ion-button>
     } @else {
       <div class="projects">
@@ -41,17 +41,17 @@
             <span class="project__info">
               <strong>{{ p.nombre }}</strong>
               <span>
-                {{ p.pistas.length }} {{ p.pistas.length === 1 ? 'pista' : 'pistas' }}
-                @if (p.bateria.activa) { · batería }
+                {{ (p.pistas.length === 1 ? '{n} pista' : '{n} pistas') | t: { n: p.pistas.length } }}
+                @if (p.bateria.activa) { · {{ 'batería' | t }} }
                 · {{ p.bpm }} BPM · {{ p.pulsos }}/4
               </span>
               <small>
-                Editado {{ p.actualizadoEn | date: 'd/M/yy HH:mm' }}
+                {{ 'Editado {fecha}' | t: { fecha: (p.actualizadoEn | fecha: 'completa') } }}
                 @if (uso?.porProyecto?.[p.id]; as bytes) { · {{ tamano(bytes) }} }
               </small>
             </span>
-            <ion-button fill="clear" color="medium" (click)="eliminar(p, $event)" aria-label="Eliminar proyecto"
-              appTip="Eliminar proyecto">
+            <ion-button fill="clear" color="medium" (click)="eliminar(p, $event)" [appAria]="'Eliminar proyecto' | t"
+              [appTip]="'Eliminar proyecto' | t">
               <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
             </ion-button>
           </div>
@@ -63,21 +63,21 @@
       <ion-icon [name]="uso?.persistente ? 'shield-checkmark-outline' : 'phone-portrait-outline'" aria-hidden="true"></ion-icon>
       <div>
         <strong>
-          Guardado en este dispositivo
+          {{ 'Guardado en este dispositivo' | t }}
           @if (uso) { · {{ tamano(uso.total) }} }
         </strong>
         @if (uso?.persistente === true) {
-          <span>Protegido: el sistema no lo borra aunque falte espacio.</span>
+          <span>{{ 'Protegido: el sistema no lo borra aunque falte espacio.' | t }}</span>
         } @else if (uso?.persistente === false) {
-          <span>El navegador puede borrarlo si el dispositivo se queda sin espacio. Descargá la mezcla de lo que no quieras perder.</span>
+          <span>{{ 'El navegador puede borrarlo si el dispositivo se queda sin espacio. Descargá la mezcla de lo que no quieras perder.' | t }}</span>
         } @else {
-          <span>Descargá la mezcla de lo que no quieras perder: las grabaciones no se suben a la nube.</span>
+          <span>{{ 'Descargá la mezcla de lo que no quieras perder: las grabaciones no se suben a la nube.' | t }}</span>
         }
         @if (uso?.disponible != null && uso!.disponible! < 200 * 1024 * 1024) {
-          <span class="warn">Queda poco espacio libre ({{ tamano(uso!.disponible!) }}).</span>
+          <span class="warn">{{ 'Queda poco espacio libre ({tam}).' | t: { tam: tamano(uso!.disponible!) } }}</span>
         }
         @if (uso && uso.liberado > 0) {
-          <span>Se liberaron {{ tamano(uso.liberado) }} de versiones de tono que ya no se usaban.</span>
+          <span>{{ 'Se liberaron {tam} de versiones de tono que ya no se usaban.' | t: { tam: tamano(uso.liberado) } }}</span>
         }
       </div>
     </div>

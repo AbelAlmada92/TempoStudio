@@ -33,6 +33,14 @@ export class ProyectosEstudioService {
   readonly proyectos = signal<ProyectoEstudio[] | undefined>(undefined);
   readonly uso = signal<UsoEstudio | null>(null);
 
+  /** Audios de pistas recién borradas que todavía se pueden recuperar con "Deshacer". */
+  private protegidos = new Set<string>();
+
+  protegerAudio(audioId: string, proteger: boolean) {
+    if (proteger) this.protegidos.add(audioId);
+    else this.protegidos.delete(audioId);
+  }
+
   /** Escrituras en curso: la limpieza las espera para no borrar audios recién grabados. */
   private escrituras = Promise.resolve();
 
@@ -118,7 +126,7 @@ export class ProyectosEstudioService {
       if (proyecto) {
         porProyecto[proyecto] = (porProyecto[proyecto] ?? 0) + bytes;
         total += bytes;
-      } else {
+      } else if (!this.protegidos.has(clave.split(':')[0])) {
         await this.archivos.eliminar(clave).catch(() => undefined);
         liberado += bytes;
       }

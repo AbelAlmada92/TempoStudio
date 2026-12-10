@@ -6,6 +6,7 @@ import { NotificationService } from '../../services/notification.service';
 import { ESTADOS_PIEZA, EstadoPieza, Pieza, TIPOS_PIEZA } from '../../models/biblioteca.model';
 import { BuscarCancionComponent } from './buscar-cancion/buscar-cancion.component';
 
+import { t } from '../../i18n/i18n';
 type Filtro = EstadoPieza | 'todas';
 
 @Component({
@@ -70,16 +71,16 @@ export class BibliotecaPage {
   /** Alta manual (obras, ejercicios o canciones que no aparecen en la búsqueda). */
   async agregarManual() {
     const alerta = await this.alerts.create({
-      header: 'Nueva pieza',
-      message: 'Obra, canción o ejercicio. Después podés sumar enlaces, PDFs y notas.',
+      header: t('Nueva pieza'),
+      message: t('Obra, canción o ejercicio. Después podés sumar enlaces, PDFs y notas.'),
       inputs: [
-        { name: 'titulo', placeholder: 'Título (ej.: Estudio Op. 60 n.º 1)', attributes: { maxlength: 120 } },
-        { name: 'artista', placeholder: 'Autor o artista (opcional)', attributes: { maxlength: 120 } },
+        { name: 'titulo', placeholder: t('Título (ej.: Estudio Op. 60 n.º 1)'), attributes: { maxlength: 120 } },
+        { name: 'artista', placeholder: t('Autor o artista (opcional)'), attributes: { maxlength: 120 } },
       ],
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: t('Cancelar'), role: 'cancel' },
         {
-          text: 'Crear',
+          text: t('Crear'),
           handler: (v: { titulo: string; artista: string }) => {
             if (!v.titulo?.trim()) {
               this.notify.error('Poné un título.');

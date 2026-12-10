@@ -1,6 +1,6 @@
 <ion-tabs>
   @if (sesion.activa() && !enSesion()) {
-    <button type="button" class="live-pill" routerLink="/tabs/practica/sesion" aria-label="Volver a la sesión en curso" appTip="Volver a la sesión en curso">
+    <button type="button" class="live-pill" routerLink="/tabs/practica/sesion" [attr.aria-label]="'Volver a la sesión en curso' | t" [appTip]="'Volver a la sesión en curso' | t">
       <span class="live-pill__dot" [class.is-paused]="!sesion.corriendo()"></span>
       <span class="live-pill__name">{{ sesion.estado()?.rutinaNombre }}</span>
       <strong>{{ reloj(sesion.totalSeg()) }}</strong>
@@ -8,29 +8,30 @@
   }
 
   <ion-tab-bar slot="bottom">
-    <ion-tab-button tab="metronomo">
+    <div class="side-brand"><app-brand size="sm"></app-brand></div>
+    <ion-tab-button [layout]="escritorio() ? 'icon-start' : 'icon-top'" tab="metronomo">
       <ion-icon aria-hidden="true" name="pulse-outline"></ion-icon>
-      <ion-label>Metrónomo</ion-label>
+      <ion-label>{{ 'Metrónomo' | t }}</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="practica">
+    <ion-tab-button [layout]="escritorio() ? 'icon-start' : 'icon-top'" tab="practica">
       <ion-icon aria-hidden="true" name="calendar-outline"></ion-icon>
-      <ion-label>Práctica</ion-label>
+      <ion-label>{{ 'Práctica' | t }}</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="estudio">
+    <ion-tab-button [layout]="escritorio() ? 'icon-start' : 'icon-top'" tab="estudio">
       <ion-icon aria-hidden="true" name="mic-outline"></ion-icon>
-      <ion-label>Estudio</ion-label>
+      <ion-label>{{ 'Estudio' | t }}</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="biblioteca">
+    <ion-tab-button [layout]="escritorio() ? 'icon-start' : 'icon-top'" tab="biblioteca">
       <ion-icon aria-hidden="true" name="library-outline"></ion-icon>
-      <ion-label>Biblioteca</ion-label>
+      <ion-label>{{ 'Biblioteca' | t }}</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="estadisticas">
+    <ion-tab-button [layout]="escritorio() ? 'icon-start' : 'icon-top'" tab="estadisticas">
       <ion-icon aria-hidden="true" name="stats-chart-outline"></ion-icon>
-      <ion-label>Progreso</ion-label>
+      <ion-label>{{ 'Progreso' | t }}</ion-label>
     </ion-tab-button>
   </ion-tab-bar>
 </ion-tabs>
@@ -40,25 +41,25 @@
   <ng-template>
     <ion-content class="ion-padding">
       <div class="welcome">
-        <div class="welcome__badge" aria-hidden="true">🎶</div>
-        <h1>¡Te damos la bienvenida{{ nombre ? ', ' + nombre : '' }}!</h1>
-        <p class="welcome__lead">Tu perfil está listo. Esto es lo que podés hacer en TempoStudio:</p>
+        <div class="welcome__badge" aria-hidden="true"><ion-icon name="musical-notes"></ion-icon></div>
+        <h1>{{ (nombre ? '¡Te damos la bienvenida, {nombre}!' : '¡Te damos la bienvenida!') | t: { nombre: nombre } }}</h1>
+        <p class="welcome__lead">{{ 'Tu perfil está listo. Esto es lo que podés hacer en TempoStudio:' | t }}</p>
         <ul class="welcome__list">
           @for (p of pasos; track p.titulo) {
             <li>
               <ion-icon [name]="p.icon" aria-hidden="true"></ion-icon>
               <div>
-                <strong>{{ p.titulo }}</strong>
-                <span>{{ p.texto }}</span>
+                <strong>{{ p.titulo | t }}</strong>
+                <span>{{ p.texto | t }}</span>
               </div>
             </li>
           }
         </ul>
         <p class="welcome__tip">
           <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
-          ¿No sabés qué hace un botón? Dejá el puntero encima o mantenelo apretado y aparece una ayuda.
+          {{ '¿No sabés qué hace un botón? Dejá el puntero encima o mantenelo apretado y aparece una ayuda.' | t }}
         </p>
-        <ion-button expand="block" class="btn-primary" (click)="bienvenida.recorrido.set(false)">¡A practicar!</ion-button>
+        <ion-button expand="block" class="btn-primary" (click)="bienvenida.recorrido.set(false)">{{ '¡A practicar!' | t }}</ion-button>
       </div>
     </ion-content>
   </ng-template>

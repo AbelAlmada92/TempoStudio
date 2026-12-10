@@ -176,3 +176,29 @@
     }
   }
 }
+
+/* Esqueleto de carga con la forma de una pieza (carátula + título + artista). */
+.skel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  &__cover {
+    width: 52px;
+    height: 52px;
+    margin: 0;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  &__lines {
+    flex: 1;
+    display: grid;
+    gap: 6px;
+
+    ion-skeleton-text {
+      height: 12px;
+      margin: 0;
+    }
+  }
+}

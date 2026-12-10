@@ -1,11 +1,11 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button (click)="volver()" aria-label="Volver" appTip="Volver" tipLado="abajo">
+      <ion-button (click)="volver()" [appAria]="'Volver' | t" [appTip]="'Volver' | t" tipLado="abajo">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <ion-title>Perfil</ion-title>
+    <ion-title>{{ 'Perfil' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -15,8 +15,8 @@
       <div class="card profile">
         <div class="profile__head">
           <button type="button" class="avatar" [class.is-busy]="subiendoFoto" (click)="cambiarFoto(p)"
-            [attr.aria-label]="p.foto ? 'Cambiar foto de perfil' : 'Agregar foto de perfil'"
-            [appTip]="p.foto ? 'Cambiar foto' : 'Agregar una foto (cámara o galería)'">
+            [attr.aria-label]="p.foto ? ('Cambiar foto de perfil' | t) : ('Agregar foto de perfil' | t)"
+            [appTip]="p.foto ? ('Cambiar foto' | t) : ('Agregar una foto (cámara o galería)' | t)">
             @if (p.foto) {
               <img [src]="p.foto" alt="" />
             } @else {
@@ -31,28 +31,28 @@
             <h2>{{ p.nombre }} {{ p.apellido }}</h2>
             <p>{{ p.email }}</p>
           </div>
-          <ion-button fill="clear" routerLink="/tabs/perfil/editar" aria-label="Editar perfil" appTip="Editar tu perfil musical">
+          <ion-button fill="clear" routerLink="/tabs/perfil/editar" [appAria]="'Editar perfil' | t" [appTip]="'Editar tu perfil musical' | t">
             <ion-icon slot="icon-only" name="create-outline"></ion-icon>
           </ion-button>
         </div>
 
         <div class="stats">
           <div>
-            <span class="stats__label">Instrumento</span>
+            <span class="stats__label">{{ 'Instrumento' | t }}</span>
             <span class="stats__value">{{ instrumento(p.instrumentoPrincipal) }}</span>
           </div>
           <div>
-            <span class="stats__label">Nivel</span>
+            <span class="stats__label">{{ 'Nivel' | t }}</span>
             <span class="stats__value">{{ nivel(p.nivel) }}</span>
           </div>
           <div>
-            <span class="stats__label">Objetivo</span>
-            <span class="stats__value">{{ p.objetivoSemanalMin / 60 | number: '1.0-1' }} h/sem</span>
+            <span class="stats__label">{{ 'Objetivo' | t }}</span>
+            <span class="stats__value">{{ '{h} h/sem' | t: { h: (p.objetivoSemanalMin / 60 | number: '1.0-1') } }}</span>
           </div>
         </div>
 
         @if (p.instrumentos.length) {
-          <p class="profile__sub">También toca</p>
+          <p class="profile__sub">{{ 'También toca' | t }}</p>
           <div class="chip-grid">
             @for (i of p.instrumentos; track i) {
               <span class="chip is-static">{{ instrumento(i) }}</span>
@@ -60,7 +60,7 @@
           </div>
         }
 
-        <p class="profile__sub">Estilos</p>
+        <p class="profile__sub">{{ 'Estilos' | t }}</p>
         <div class="chip-grid">
           @for (e of p.estilos; track e) {
             <span class="chip is-static is-on">{{ estilo(e) }}</span>
@@ -69,28 +69,28 @@
       </div>
     }
 
-    <h3 class="section-title">Apariencia</h3>
+    <h3 class="section-title">{{ 'Apariencia' | t }}</h3>
     <div class="card">
-      <p class="label">Modo</p>
+      <p class="label">{{ 'Modo' | t }}</p>
       <ion-segment [value]="theme.preferencias.modo" (ionChange)="setModo($event)">
         @for (m of modos; track m.id) {
           <ion-segment-button [value]="m.id" layout="icon-top">
             <ion-icon [name]="m.icon"></ion-icon>
-            <ion-label>{{ m.nombre }}</ion-label>
+            <ion-label>{{ m.nombre | t }}</ion-label>
           </ion-segment-button>
         }
       </ion-segment>
 
-      <p class="label">Color de acento</p>
-      <div class="swatches" role="radiogroup" aria-label="Color de acento">
+      <p class="label">{{ 'Color de acento' | t }}</p>
+      <div class="swatches" role="radiogroup" [attr.aria-label]="'Color de acento' | t">
         @for (a of acentos; track a.id) {
           <button
             type="button"
             class="swatch"
             role="radio"
             [attr.aria-checked]="theme.preferencias.acento === a.id"
-            [attr.aria-label]="a.nombre"
-            [title]="a.nombre"
+            [attr.aria-label]="a.nombre | t"
+            [title]="a.nombre | t"
             [class.is-on]="theme.preferencias.acento === a.id"
             [style.background]="a.hex"
             (click)="setAcento(a.id)">
@@ -100,17 +100,30 @@
           </button>
         }
       </div>
+
+      <p class="label">{{ 'Idioma' | t }}</p>
+      <ion-select
+        class="idioma"
+        interface="action-sheet"
+        [value]="idioma()"
+        [cancelText]="'Cancelar' | t"
+        [attr.aria-label]="'Idioma' | t"
+        (ionChange)="setIdioma($event)">
+        @for (i of idiomas; track i.id) {
+          <ion-select-option [value]="i.id">{{ i.nombre }}</ion-select-option>
+        }
+      </ion-select>
     </div>
 
-    <h3 class="section-title">Cuenta</h3>
+    <h3 class="section-title">{{ 'Cuenta' | t }}</h3>
     <ion-list class="app-list" lines="full">
       <ion-item button detail routerLink="/tabs/perfil/editar">
         <ion-icon slot="start" name="person-outline" aria-hidden="true"></ion-icon>
-        <ion-label>Editar perfil musical</ion-label>
+        <ion-label>{{ 'Editar perfil musical' | t }}</ion-label>
       </ion-item>
       <ion-item button (click)="cerrarSesion()">
         <ion-icon slot="start" name="log-out-outline" color="danger" aria-hidden="true"></ion-icon>
-        <ion-label color="danger">Cerrar sesión</ion-label>
+        <ion-label color="danger">{{ 'Cerrar sesión' | t }}</ion-label>
       </ion-item>
     </ion-list>
   </div>

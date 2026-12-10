@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/practica" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ s.estado()?.rutinaNombre ?? 'Sesión' }}</ion-title>
+    <ion-title>{{ s.estado()?.rutinaNombre ?? ('Sesión' | t) }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -12,20 +12,20 @@
     @let e = s.estado();
 
     @if (!e) {
-      <app-empty-state icon="play-circle-outline" fase="Sin sesión" titulo="No hay ninguna sesión en curso"
-        descripcion="Empezá una rutina o una práctica libre desde la pestaña Práctica." [items]="[]">
+      <app-empty-state icon="play-circle-outline" [fase]="'Sin sesión' | t" [titulo]="'No hay ninguna sesión en curso' | t"
+        [descripcion]="'Empezá una rutina o una práctica libre desde la pestaña Práctica.' | t" [items]="[]">
       </app-empty-state>
-      <ion-button expand="block" fill="outline" routerLink="/tabs/practica">Ir a Práctica</ion-button>
+      <ion-button expand="block" fill="outline" routerLink="/tabs/practica">{{ 'Ir a Práctica' | t }}</ion-button>
 
     } @else if (resumen(); as r) {
       <!-- ================= Resumen ================= -->
       <div class="summary card">
         <ion-icon name="trophy-outline" class="summary__icon" aria-hidden="true"></ion-icon>
-        <h2>¡Sesión terminada!</h2>
+        <h2>{{ '¡Sesión terminada!' | t }}</h2>
         <p class="summary__total">{{ duracion(r.segundos / 60) }}</p>
         <p class="summary__sub">
-          de práctica efectiva
-          @if (r.pomodoros) { · {{ r.pomodoros }} {{ r.pomodoros === 1 ? 'pomodoro' : 'pomodoros' }} }
+          {{ 'de práctica efectiva' | t }}
+          @if (r.pomodoros) { · {{ r.pomodoros }} {{ (r.pomodoros === 1 ? 'pomodoro' : 'pomodoros') | t }} }
         </p>
       </div>
 
@@ -36,27 +36,27 @@
               <h3>{{ b.titulo }}</h3>
               <p>
                 {{ reloj(b.segundos) }}
-                @if (b.minutosPlan) { de {{ b.minutosPlan }} min planificados }
+                @if (b.minutosPlan) { {{ 'de {n} min planificados' | t: { n: b.minutosPlan } }} }
                 @if (b.bpm) { · {{ b.bpm }} BPM }
               </p>
             </ion-label>
             @if (b.minutosPlan && b.segundos >= b.minutosPlan * 60) {
-              <ion-icon slot="end" name="checkmark-circle" color="success" aria-label="Completado"></ion-icon>
+              <ion-icon slot="end" name="checkmark-circle" color="success" [attr.aria-label]="'Completado' | t"></ion-icon>
             }
           </ion-item>
         }
       </ion-list>
 
-      <h3 class="section-title">¿Cómo te fue?</h3>
+      <h3 class="section-title">{{ '¿Cómo te fue?' | t }}</h3>
       <div class="card">
-        <ion-textarea aria-label="Notas de la sesión" placeholder="Qué salió bien, qué hay que repasar…"
+        <ion-textarea [attr.aria-label]="'Notas de la sesión' | t" [placeholder]="'Qué salió bien, qué hay que repasar…' | t"
           [autoGrow]="true" rows="3" [(ngModel)]="notas"></ion-textarea>
       </div>
 
       <ion-button expand="block" class="btn-primary" [disabled]="guardando" (click)="guardar()">
-        @if (guardando) { <ion-spinner name="crescent"></ion-spinner> } @else { Guardar sesión }
+        @if (guardando) { <ion-spinner name="crescent"></ion-spinner> } @else { {{ 'Guardar sesión' | t }} }
       </ion-button>
-      <ion-button expand="block" fill="clear" color="medium" (click)="descartar()">Descartar</ion-button>
+      <ion-button expand="block" fill="clear" color="medium" (click)="descartar()">{{ 'Descartar' | t }}</ion-button>
 
     } @else {
       <!-- ================= En curso ================= -->
@@ -67,10 +67,10 @@
       @if (enDescanso()) {
         <div class="break card">
           <ion-icon name="cafe-outline" aria-hidden="true"></ion-icon>
-          <p class="break__fase">{{ nombreFase[pomodoro.fase()] }}</p>
+          <p class="break__fase">{{ nombreFase[pomodoro.fase()] | t }}</p>
           <p class="break__time">{{ reloj(pomodoro.restanteSeg()) }}</p>
-          <p class="break__hint">Estirá, tomá agua, descansá el oído. El descanso no cuenta como práctica.</p>
-          <ion-button expand="block" class="btn-primary" (click)="s.reanudar()">Seguir practicando</ion-button>
+          <p class="break__hint">{{ 'Estirá, tomá agua, descansá el oído. El descanso no cuenta como práctica.' | t }}</p>
+          <ion-button expand="block" class="btn-primary" (click)="s.reanudar()">{{ 'Seguir practicando' | t }}</ion-button>
         </div>
       }
 
@@ -84,49 +84,49 @@
           }
         </svg>
         <div class="clock__inner">
-          <span class="clock__label">{{ b.minutos ? (restante! >= 0 ? 'Restante' : 'Tiempo extra') : 'Bloque' }}</span>
+          <span class="clock__label">{{ b.minutos ? (restante! >= 0 ? ('Restante' | t) : ('Tiempo extra' | t)) : ('Bloque' | t) }}</span>
           <span class="clock__time" [class.is-over]="restante !== null && restante < 0" aria-live="off">
             {{ b.minutos ? (restante! < 0 ? '+' : '') + reloj(restante! < 0 ? -restante! : restante!) : reloj(s.bloqueSeg()) }}
           </span>
-          <span class="clock__total">Total {{ reloj(s.totalSeg()) }}</span>
+          <span class="clock__total">{{ 'Total {t}' | t: { t: reloj(s.totalSeg()) } }}</span>
         </div>
       </div>
 
       <div class="controls">
-        <button type="button" class="ctrl" (click)="terminar()" aria-label="Terminar sesión" appTip="Terminar y ver el resumen">
-          <ion-icon name="stop" aria-hidden="true"></ion-icon><span>Terminar</span>
+        <button type="button" class="ctrl" (click)="terminar()" [attr.aria-label]="'Terminar sesión' | t" [appTip]="'Terminar y ver el resumen' | t">
+          <ion-icon name="stop" aria-hidden="true"></ion-icon><span>{{ 'Terminar' | t }}</span>
         </button>
-        <button type="button" class="ctrl ctrl--main" [class.is-paused]="!s.corriendo()" (click)="s.alternar()"
-          [attr.aria-label]="s.corriendo() ? 'Pausar' : 'Reanudar'"
-          [appTip]="s.corriendo() ? 'Pausar (las pausas no cuentan como práctica)' : 'Seguir practicando'">
+        <button type="button" class="ctrl ctrl--main" [class.is-paused]="!s.corriendo()" (click)="vibrar(); s.alternar()"
+          [attr.aria-label]="s.corriendo() ? ('Pausar' | t) : ('Reanudar' | t)"
+          [appTip]="s.corriendo() ? ('Pausar (las pausas no cuentan como práctica)' | t) : ('Seguir practicando' | t)">
           <ion-icon [name]="s.corriendo() ? 'pause' : 'play'" aria-hidden="true"></ion-icon>
         </button>
         <button type="button" class="ctrl" (click)="s.siguiente()" [disabled]="e.actual >= e.bloques.length - 1"
-          aria-label="Siguiente bloque" appTip="Pasar al siguiente bloque de la rutina">
-          <ion-icon name="play-skip-forward" aria-hidden="true"></ion-icon><span>Siguiente</span>
+          [attr.aria-label]="'Siguiente bloque' | t" [appTip]="'Pasar al siguiente bloque de la rutina' | t">
+          <ion-icon name="play-skip-forward" aria-hidden="true"></ion-icon><span>{{ 'Siguiente' | t }}</span>
         </button>
       </div>
 
       <!-- Pomodoro -->
       @if (e.usarPomodoro && !enDescanso()) {
         <div class="pomo card">
-          <span class="pomo__icon" aria-hidden="true">🍅</span>
+          <span class="pomo__icon" aria-hidden="true"><ion-icon src="assets/icon/pomodoro.svg"></ion-icon></span>
           <div class="pomo__info">
-            <strong>{{ nombreFase[pomodoro.fase()] }} · {{ reloj(pomodoro.restanteSeg()) }}</strong>
+            <strong>{{ nombreFase[pomodoro.fase()] | t }} · {{ reloj(pomodoro.restanteSeg()) }}</strong>
             <div class="pomo__bar"><span [style.width.%]="pomodoro.progreso() * 100"></span></div>
           </div>
-          <span class="pomo__count" appTip="Pomodoros completados en esta sesión">{{ pomodoro.completados() }}</span>
-          <ion-button fill="clear" size="small" (click)="configAbierta = true" aria-label="Ajustes del pomodoro"
-            appTip="Ajustes y alarma del pomodoro">
+          <span class="pomo__count" [appTip]="'Pomodoros completados en esta sesión' | t">{{ pomodoro.completados() }}</span>
+          <ion-button fill="clear" size="small" (click)="configAbierta = true" [appAria]="'Ajustes del pomodoro' | t"
+            [appTip]="'Ajustes y alarma del pomodoro' | t">
             <ion-icon slot="icon-only" name="settings-outline"></ion-icon>
           </ion-button>
         </div>
       } @else if (!e.usarPomodoro) {
         <button type="button" class="pomo pomo--off card" (click)="s.activarPomodoro()"
-          appTip="Bloques de {{ pomodoro.config().trabajo }} min con descansos y alarma">
-          <span class="pomo__icon" aria-hidden="true">🍅</span>
-          <span class="pomo__info"><strong>Activar pomodoro</strong>
-            <span class="pomo__hint">{{ pomodoro.config().trabajo }} min de práctica, {{ pomodoro.config().descansoCorto }} de descanso</span>
+          [appTip]="'Bloques de {n} min con descansos y alarma' | t: { n: pomodoro.config().trabajo }">
+          <span class="pomo__icon" aria-hidden="true"><ion-icon src="assets/icon/pomodoro.svg"></ion-icon></span>
+          <span class="pomo__info"><strong>{{ 'Activar pomodoro' | t }}</strong>
+            <span class="pomo__hint">{{ '{trabajo} min de práctica, {descanso} de descanso' | t: { trabajo: pomodoro.config().trabajo, descanso: pomodoro.config().descansoCorto } }}</span>
           </span>
           <ion-icon name="add-circle-outline" aria-hidden="true"></ion-icon>
         </button>
@@ -134,20 +134,20 @@
 
       <!-- Bloque actual -->
       <div class="block card">
-        <p class="block__step">Bloque {{ e.actual + 1 }} de {{ e.bloques.length }}</p>
+        <p class="block__step">{{ 'Bloque {n} de {total}' | t: { n: e.actual + 1, total: e.bloques.length } }}</p>
         <h2>{{ b.titulo }}</h2>
         @if (b.notas) { <p class="block__notes">{{ b.notas }}</p> }
 
         <div class="metro">
-          <button type="button" class="metro__btn" (click)="metronomo.sumarBpm(-5)" aria-label="Bajar 5 BPM" appTip="Bajar 5 BPM">−5</button>
+          <button type="button" class="metro__btn" (click)="metronomo.sumarBpm(-5)" [attr.aria-label]="'Bajar 5 BPM' | t" [appTip]="'Bajar 5 BPM' | t">−5</button>
           <div class="metro__bpm">
             <strong>{{ metronomo.bpm() }}</strong>
-            <span>BPM @if (b.bpmObjetivo) { · objetivo {{ b.bpmObjetivo }} }</span>
+            <span>BPM @if (b.bpmObjetivo) { · {{ 'objetivo {n}' | t: { n: b.bpmObjetivo } }} }</span>
           </div>
-          <button type="button" class="metro__btn" (click)="metronomo.sumarBpm(5)" aria-label="Subir 5 BPM" appTip="Subir 5 BPM">+5</button>
+          <button type="button" class="metro__btn" (click)="metronomo.sumarBpm(5)" [attr.aria-label]="'Subir 5 BPM' | t" [appTip]="'Subir 5 BPM' | t">+5</button>
           <button type="button" class="metro__play" [class.is-on]="metronomo.sonando()" (click)="metronomo.alternar()"
-            [attr.aria-label]="metronomo.sonando() ? 'Detener metrónomo' : 'Iniciar metrónomo'"
-            [appTip]="metronomo.sonando() ? 'Detener metrónomo' : 'Iniciar metrónomo'">
+            [attr.aria-label]="metronomo.sonando() ? ('Detener metrónomo' | t) : ('Iniciar metrónomo' | t)"
+            [appTip]="metronomo.sonando() ? ('Detener metrónomo' | t) : ('Iniciar metrónomo' | t)">
             <ion-icon [name]="metronomo.sonando() ? 'stop' : 'pulse'" aria-hidden="true"></ion-icon>
           </button>
         </div>
@@ -155,7 +155,7 @@
 
       <!-- Lista de bloques -->
       @if (e.bloques.length > 1) {
-        <h3 class="section-title">Bloques</h3>
+        <h3 class="section-title">{{ 'Bloques' | t }}</h3>
         <ion-list class="app-list" lines="full">
           @for (x of e.bloques; track $index; let i = $index) {
             <ion-item button [detail]="false" (click)="s.irABloque(i)" [class.is-current]="i === e.actual">
@@ -181,9 +181,9 @@
     <ng-template>
       <ion-header class="ion-no-border">
         <ion-toolbar>
-          <ion-title>Pomodoro</ion-title>
+          <ion-title>{{ 'Pomodoro' | t }}</ion-title>
           <ion-buttons slot="end">
-            <ion-button (click)="configAbierta = false">Listo</ion-button>
+            <ion-button (click)="configAbierta = false">{{ 'Listo' | t }}</ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>

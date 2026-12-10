@@ -10,6 +10,8 @@ import { FotoPerfilService, FuenteFoto } from '../../services/foto-perfil.servic
 import { ModoTema, PerfilUsuario } from '../../models/perfil.model';
 import { ACENTOS, ESTILOS, INSTRUMENTOS, NIVELES, nombreDe } from '../../data/catalogos';
 
+import { IDIOMAS, Idioma, cambiarIdioma, idioma, t } from '../../i18n/i18n';
+
 @Component({
   selector: 'app-perfil',
   templateUrl: './perfil.page.html',
@@ -30,6 +32,8 @@ export class PerfilPage {
   subiendoFoto = false;
 
   readonly acentos = ACENTOS;
+  readonly idiomas = IDIOMAS;
+  readonly idioma = idioma;
   readonly modos: { id: ModoTema; nombre: string; icon: string }[] = [
     { id: 'sistema', nombre: 'Sistema', icon: 'phone-portrait-outline' },
     { id: 'claro', nombre: 'Claro', icon: 'sunny-outline' },
@@ -51,13 +55,13 @@ export class PerfilPage {
   async cambiarFoto(p: PerfilUsuario) {
     if (this.subiendoFoto) return;
     const buttons: { text: string; icon: string; role?: string; data?: string }[] = [
-      { text: 'Sacar una foto', icon: 'camera-outline', data: 'camara' },
-      { text: 'Elegir de la galería', icon: 'image-outline', data: 'galeria' },
+      { text: t('Sacar una foto'), icon: 'camera-outline', data: 'camara' },
+      { text: t('Elegir de la galería'), icon: 'image-outline', data: 'galeria' },
     ];
-    if (p.foto) buttons.push({ text: 'Quitar foto', icon: 'trash-outline', role: 'destructive', data: 'quitar' });
-    buttons.push({ text: 'Cancelar', icon: 'close', role: 'cancel' });
+    if (p.foto) buttons.push({ text: t('Quitar foto'), icon: 'trash-outline', role: 'destructive', data: 'quitar' });
+    buttons.push({ text: t('Cancelar'), icon: 'close', role: 'cancel' });
 
-    const sheet = await this.sheets.create({ header: 'Foto de perfil', buttons });
+    const sheet = await this.sheets.create({ header: t('Foto de perfil'), buttons });
     await sheet.present();
     const { data } = await sheet.onDidDismiss<string>();
     if (!data) return;
@@ -88,6 +92,10 @@ export class PerfilPage {
     return NIVELES.find(n => n.id === id)?.nombre ?? id;
   }
 
+  async setIdioma(ev: CustomEvent) {
+    await cambiarIdioma(ev.detail.value as Idioma);
+  }
+
   setModo(ev: CustomEvent) {
     this.theme.setModo(ev.detail.value as ModoTema);
     this.sincronizarTema();
@@ -112,12 +120,12 @@ export class PerfilPage {
 
   async cerrarSesion() {
     const alert = await this.alerts.create({
-      header: 'Cerrar sesión',
-      message: '¿Querés salir de tu cuenta?',
+      header: t('Cerrar sesión'),
+      message: t('¿Querés salir de tu cuenta?'),
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: t('Cancelar'), role: 'cancel' },
         {
-          text: 'Salir',
+          text: t('Salir'),
           handler: async () => {
             await this.auth.logout();
             await this.router.navigateByUrl('/login', { replaceUrl: true });

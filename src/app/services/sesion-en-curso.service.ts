@@ -7,6 +7,7 @@ import { PomodoroService } from './pomodoro.service';
 import { SesionesService } from './sesiones.service';
 import { PiezasService } from './biblioteca/piezas.service';
 
+import { t } from '../i18n/i18n';
 export interface BloqueActivo {
   titulo: string;
   /** 0 = sin tiempo planificado (práctica libre) */
@@ -108,7 +109,7 @@ export class SesionEnCursoService {
   /** Empieza una sesión a partir de una rutina, o práctica libre si `rutina` es null. */
   iniciar(rutina: Rutina | null, usarPomodoro: boolean, piezaId: string | null = null) {
     const bloques: BloqueActivo[] = (rutina?.bloques.length ? rutina.bloques : [null]).map(b => ({
-      titulo: b?.titulo ?? 'Práctica libre',
+      titulo: b?.titulo ?? t('Práctica libre'),
       minutos: b?.minutos ?? 0,
       bpmObjetivo: b?.bpmObjetivo ?? null,
       notas: b?.notas ?? '',
@@ -121,7 +122,7 @@ export class SesionEnCursoService {
     this.estado.set({
       inicio: ahora,
       rutinaId: rutina?.id ?? null,
-      rutinaNombre: rutina?.nombre ?? 'Práctica libre',
+      rutinaNombre: rutina?.nombre ?? t('Práctica libre'),
       piezaId,
       bloques,
       actual: 0,
